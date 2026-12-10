@@ -1,0 +1,2698 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>少聲量社交小達人 🦉 跨平台高清錄音回聽升級版</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC 確保繁體中文圓潤清晰易讀 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #FFFBEB 0%, #E0F2FE 48%, #FCE7F3 100%);
+      min-height: 100vh;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 貓頭鷹老師 SVG 吉祥物動態效果 */
+    @keyframes owlFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes owlCheer {
+      0%, 100% { transform: scale(1) translateY(0); }
+      30% { transform: scale(1.12, 0.92) translateY(3px); }
+      65% { transform: scale(0.95, 1.08) translateY(-12px); }
+    }
+    @keyframes owlBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.08); }
+    }
+    @keyframes wingFlapLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(18deg); }
+    }
+    @keyframes wingFlapRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-18deg); }
+    }
+    @keyframes earPerk {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12, 1.18) translateY(-2px); }
+    }
+    @keyframes soundWaveBounce {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
+    }
+    @keyframes auraRing {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .owl-idle { animation: owlFloat 3.2s ease-in-out infinite; }
+    .owl-cheer { animation: owlCheer 0.75s ease-in-out infinite; }
+    .owl-eye-blink { transform-origin: center; animation: owlBlink 4.2s infinite; }
+    .owl-wing-l { transform-origin: 32px 62px; }
+    .owl-wing-r { transform-origin: 88px 62px; }
+    .owl-cheering .owl-wing-l { animation: wingFlapLeft 0.35s ease-in-out infinite; }
+    .owl-cheering .owl-wing-r { animation: wingFlapRight 0.35s ease-in-out infinite; }
+    .owl-listening .owl-ears { transform-origin: center; animation: earPerk 0.9s ease-in-out infinite; }
+    .owl-aura-active::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 4px solid #F43F5E;
+      animation: auraRing 1.2s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .demo-wave-1 { animation: soundWaveBounce 0.55s ease-in-out infinite 0.0s; }
+    .demo-wave-2 { animation: soundWaveBounce 0.55s ease-in-out infinite 0.15s; }
+    .demo-wave-3 { animation: soundWaveBounce 0.55s ease-in-out infinite 0.3s; }
+    .demo-wave-4 { animation: soundWaveBounce 0.55s ease-in-out infinite 0.1s; }
+
+    .anim-glow { animation: pulseGlow 1.5s infinite; }
+    .anim-pop { animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* 1-5號聲按鈕漸進視覺效果 */
+    .vol-btn {
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .vol-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 音波柱過渡 */
+    .wave-bar {
+      transition: height 0.08s ease-out, background-color 0.2s ease;
+    }
+
+    /* 自訂圓潤捲軸 */
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.5); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #7DD3FC; border-radius: 10px; }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <!-- 頂部控制列與標題 -->
+  <header class="bg-white/95 backdrop-blur-md shadow-md sticky top-0 z-40 border-b-4 border-sky-200">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 標題與聲量小精靈（貓頭鷹老師）圖示 -->
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center shadow-sm owl-idle">
+          <svg viewBox="0 0 120 120" class="w-10 h-10 sm:w-12 sm:h-12">
+            <ellipse cx="60" cy="68" rx="36" ry="40" fill="#D97706" />
+            <ellipse cx="60" cy="74" rx="25" ry="28" fill="#FEF3C7" />
+            <polygon points="30,36 24,16 44,28" fill="#B45309" />
+            <polygon points="90,36 96,16 76,28" fill="#B45309" />
+            <polygon points="60,10 26,22 60,34 94,22" fill="#1E293B" />
+            <rect x="44" y="26" width="32" height="7" rx="3" fill="#334155" />
+            <line x1="88" y1="24" x2="94" y2="38" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+            <circle cx="46" cy="54" r="13" fill="#FFFFFF" stroke="#92400E" stroke-width="2.5" />
+            <circle cx="74" cy="54" r="13" fill="#FFFFFF" stroke="#92400E" stroke-width="2.5" />
+            <circle cx="47" cy="54" r="6" fill="#0F172A" />
+            <circle cx="73" cy="54" r="6" fill="#0F172A" />
+            <circle cx="49" cy="52" r="2" fill="#FFFFFF" />
+            <circle cx="75" cy="52" r="2" fill="#FFFFFF" />
+            <polygon points="55,63 65,63 60,72" fill="#F59E0B" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black text-sky-900 tracking-wide">少聲量社交小達人</h1>
+          <p class="text-xs sm:text-sm font-bold text-slate-500">跨平台高清錄音回聽・跟貓頭鷹老師學用啱聲量！</p>
+        </div>
+      </div>
+
+      <!-- 老師/家長輔助設定區：測試喇叭、語速切換 & 模式切換 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="playSpeakerTestTone()" class="px-3.5 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-950 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition">
+          <span>🔊 測試喇叭</span>
+        </button>
+
+        <button id="btnSpeechRate" onclick="toggleSpeechRate()" class="px-3.5 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-amber-950 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition">
+          <span>🐢 慢速 (0.8x)</span>
+        </button>
+
+        <button id="btnGameMode" onclick="toggleGameMode()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-emerald-950 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition">
+          <span>🎤 模式：聲控＋按掣</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3 個清晰主導航分頁按鈕 -->
+    <nav class="max-w-6xl mx-auto px-3 sm:px-6 pb-3 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+      <button onclick="switchTab('game')" id="tab-game" class="nav-tab py-3 px-3 rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2 shadow-sm border-b-4 transition bg-sky-500 text-white border-sky-700">
+        <span>🎮</span> <span>情景闖關遊戲</span>
+        <span id="wrongBadgeHeader" class="ml-1 px-2.5 py-0.5 text-xs font-black rounded-full bg-rose-500 text-white">錯題 0</span>
+      </button>
+      <button onclick="switchTab('meter')" id="tab-meter" class="nav-tab py-3 px-3 rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2 shadow-sm border-b-4 transition bg-white text-slate-700 border-slate-200 hover:bg-emerald-50">
+        <span>🎙️</span> <span>聲量測試與錄音室</span>
+      </button>
+      <button onclick="switchTab('guide')" id="tab-guide" class="nav-tab py-3 px-3 rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2 shadow-sm border-b-4 transition bg-white text-slate-700 border-slate-200 hover:bg-amber-50">
+        <span>📖</span> <span>聲量小百科</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- 正在播放示範聲提示懸浮徽章 -->
+  <div id="demoPlayingBadge" class="hidden fixed bottom-5 right-5 z-50 bg-indigo-600 text-white px-5 py-3.5 rounded-3xl shadow-2xl border-4 border-indigo-300 flex items-center gap-3 anim-pop">
+    <div class="flex items-end gap-1 h-6 w-6">
+      <span class="w-1.5 bg-amber-300 rounded-full demo-wave-1"></span>
+      <span class="w-1.5 bg-emerald-300 rounded-full demo-wave-2"></span>
+      <span class="w-1.5 bg-sky-300 rounded-full demo-wave-3"></span>
+      <span class="w-1.5 bg-rose-300 rounded-full demo-wave-4"></span>
+    </div>
+    <span id="demoPlayingText" class="font-black text-base sm:text-lg">🎧 正在播放 1 號示範聲…</span>
+  </div>
+
+  <!-- 頂部溫馨提示橫幅（代替 alert） -->
+  <div id="toastBanner" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-11/12">
+    <div id="toastContent" class="px-5 py-3.5 rounded-2xl shadow-xl border-4 font-black text-center text-base sm:text-lg bg-white border-sky-400 text-sky-900 anim-pop">
+    </div>
+  </div>
+
+  <!-- 主內容容器 -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-5">
+
+    <!-- ========================================================= -->
+    <!-- 分頁一：情景闖關遊戲 (100題 + 3秒發聲 + WAV錄音回聽 + 錯題庫) -->
+    <!-- ========================================================= -->
+    <section id="section-game" class="space-y-5">
+      
+      <!-- 頂部進度、模式切換(全部/錯題庫)、愛心與星星計分板 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border-4 border-sky-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button id="btnToggleWrongMode" onclick="toggleWrongModeView()" class="px-3.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-sm sm:text-base border-2 border-sky-300 transition flex items-center gap-1.5">
+            <span id="gameModeBadgeText">📚 全部題庫 (100題)</span>
+          </button>
+
+          <button onclick="openWrongBankModal()" class="px-3.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 font-black text-sm sm:text-base border-2 border-rose-300 transition flex items-center gap-1.5">
+            <span>📕 查看錯題庫</span>
+            <span id="wrongCountPill" class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs">0</span>
+          </button>
+
+          <span class="text-lg sm:text-xl font-black text-slate-700">
+            第 <span id="qCurrentNum" class="text-sky-600 text-2xl">1</span> / <span id="qTotalNum">100</span> 題
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- 剩餘機會愛心 -->
+          <div class="flex items-center gap-1.5 bg-rose-50 px-3.5 py-1.5 rounded-2xl border-2 border-rose-200">
+            <span class="text-sm sm:text-base font-black text-rose-800">機會：</span>
+            <div id="heartsContainer" class="flex gap-1 text-xl sm:text-2xl">
+              <span>❤️</span><span>❤️</span><span>❤️</span>
+            </div>
+          </div>
+
+          <!-- 獲得星星數 -->
+          <div class="flex items-center gap-1.5 bg-amber-50 px-3.5 py-1.5 rounded-2xl border-2 border-amber-300">
+            <span class="text-xl sm:text-2xl">⭐</span>
+            <span id="starCount" class="text-xl sm:text-2xl font-black text-amber-700">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 題目展示卡片 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-indigo-200 relative overflow-hidden">
+        <!-- 地點標籤 & 再聽一次題目按鈕 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span id="qCategoryTag" class="px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-900 font-black text-sm sm:text-base border border-indigo-200">
+            📍 地點：學校圖書館
+          </span>
+          <button onclick="speakCurrentQuestion()" class="px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-950 font-black text-base sm:text-lg shadow-md border-b-4 border-amber-600 flex items-center gap-2 transition">
+            <span class="text-2xl">🔊</span> <span>再聽一次題目</span>
+          </button>
+        </div>
+
+        <!-- 情景圖文區 -->
+        <div class="flex flex-col md:flex-row items-center gap-5 sm:gap-7 bg-sky-50/90 rounded-3xl p-5 sm:p-6 border-2 border-sky-200">
+          <div id="qEmojiBox" class="w-32 h-32 sm:w-36 sm:h-36 shrink-0 rounded-3xl bg-white shadow-inner border-4 border-sky-200 flex items-center justify-center text-7xl sm:text-8xl owl-idle">
+            📚
+          </div>
+          
+          <div class="text-center md:text-left space-y-3 flex-1">
+            <p id="qScenarioText" class="text-xl sm:text-2xl md:text-3xl font-black text-slate-800 leading-relaxed">
+              喺學校圖書館入面，大家都好安靜睇書，你想問隔離同學借支擦膠。
+            </p>
+            <div class="inline-block bg-indigo-600 text-white px-4 py-2 rounded-2xl font-black text-lg sm:text-xl shadow-sm">
+              ❓ 請問應該用幾多號聲音說話呢？
+            </div>
+          </div>
+        </div>
+
+        <!-- 聲量小精靈（貓頭鷹老師）SVG 動畫吉祥物與鼓勵對話氣泡 -->
+        <div id="mascotFeedbackBox" class="mt-5 rounded-3xl p-4 bg-emerald-50 border-2 border-emerald-300 flex items-center gap-4">
+          <!-- 動態 SVG 貓頭鷹老師 -->
+          <div id="owlMascotWrapper" class="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center owl-idle rounded-full">
+            <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+              <ellipse cx="26" cy="70" rx="12" ry="24" fill="#B45309" class="owl-wing-l" />
+              <ellipse cx="94" cy="70" rx="12" ry="24" fill="#B45309" class="owl-wing-r" />
+              <ellipse cx="60" cy="70" rx="35" ry="38" fill="#D97706" />
+              <ellipse cx="60" cy="76" rx="24" ry="27" fill="#FEF3C7" />
+              <path d="M50 68 Q54 73 58 68 M62 68 Q66 73 70 68 M54 78 Q60 83 66 78" stroke="#D97706" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              <g class="owl-ears">
+                <polygon points="30,38 22,16 44,30" fill="#B45309" />
+                <polygon points="90,38 98,16 76,30" fill="#B45309" />
+              </g>
+              <polygon points="60,11 26,23 60,35 94,23" fill="#1E293B" />
+              <rect x="44" y="27" width="32" height="7" rx="3" fill="#334155" />
+              <line x1="88" y1="25" x2="94" y2="40" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+              <g class="owl-eye-blink">
+                <circle cx="46" cy="54" r="13" fill="#FFFFFF" stroke="#92400E" stroke-width="2.5" />
+                <circle cx="74" cy="54" r="13" fill="#FFFFFF" stroke="#92400E" stroke-width="2.5" />
+                <circle cx="47" cy="54" r="6" fill="#0F172A" />
+                <circle cx="73" cy="54" r="6" fill="#0F172A" />
+                <circle cx="49" cy="51" r="2.2" fill="#FFFFFF" />
+                <circle cx="75" cy="51" r="2.2" fill="#FFFFFF" />
+              </g>
+              <ellipse cx="34" cy="64" rx="5" ry="3" fill="#FDA4AF" opacity="0.8" />
+              <ellipse cx="86" cy="64" rx="5" ry="3" fill="#FDA4AF" opacity="0.8" />
+              <polygon points="55,63 65,63 60,72" fill="#F59E0B" />
+              <ellipse cx="48" cy="107" rx="8" ry="4" fill="#F59E0B" />
+              <ellipse cx="72" cy="107" rx="8" ry="4" fill="#F59E0B" />
+            </svg>
+          </div>
+          
+          <!-- 對話氣泡 -->
+          <div class="flex-1 bg-white/95 rounded-2xl p-3.5 sm:p-4 border-2 border-emerald-200 shadow-sm">
+            <div class="text-xs font-black text-emerald-700 mb-0.5">🦉 貓頭鷹老師話你知：</div>
+            <p id="mascotSpeechText" class="text-lg sm:text-xl font-black text-slate-800 leading-snug">
+              細心睇下圖片同聽下題目，揀一個啱嘅聲音號碼啦！
+            </p>
+          </div>
+        </div>
+
+        <!-- ================================================= -->
+        <!-- 闖關第一步：揀啱幾號聲 (1至5號大型漸進按鈕)         -->
+        <!-- ================================================= -->
+        <div id="step1Container" class="mt-6">
+          <p class="text-center text-base sm:text-lg font-black text-slate-600 mb-3">
+            👇 請按下面嘅號碼掣（由細聲到大聲）：
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 sm:gap-3.5 items-end">
+            <!-- 1號聲 -->
+            <div class="flex flex-col gap-1.5">
+              <button onclick="handleAnswerSelect(1)" class="vol-btn w-full py-4 sm:py-5 px-3 rounded-3xl bg-teal-100 hover:bg-teal-200 border-4 border-teal-400 text-teal-950 shadow-md flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-2">
+                <span class="text-3xl sm:text-4xl">🤫</span>
+                <div class="text-left sm:text-center">
+                  <div class="text-2xl sm:text-3xl font-black">1 號聲</div>
+                  <div class="text-lg font-black text-teal-800">細聲</div>
+                  <div class="text-xs font-bold text-teal-700">20–30 dB</div>
+                </div>
+              </button>
+              <button onclick="playDemoVoice(1)" class="py-2 px-2 rounded-xl bg-white hover:bg-teal-50 border-2 border-teal-300 text-teal-900 text-xs sm:text-sm font-black flex items-center justify-center gap-1 shadow-sm">
+                <span>🎧</span> <span>聽1號示範聲</span>
+              </button>
+            </div>
+
+            <!-- 2號聲 -->
+            <div class="flex flex-col gap-1.5">
+              <button onclick="handleAnswerSelect(2)" class="vol-btn w-full py-4 sm:py-6 px-3 rounded-3xl bg-sky-100 hover:bg-sky-200 border-4 border-sky-400 text-sky-950 shadow-md flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-2">
+                <span class="text-3xl sm:text-4xl">🙂</span>
+                <div class="text-left sm:text-center">
+                  <div class="text-2xl sm:text-3xl font-black">2 號聲</div>
+                  <div class="text-lg font-black text-sky-800">小小聲</div>
+                  <div class="text-xs font-bold text-sky-700">40–50 dB</div>
+                </div>
+              </button>
+              <button onclick="playDemoVoice(2)" class="py-2 px-2 rounded-xl bg-white hover:bg-sky-50 border-2 border-sky-300 text-sky-900 text-xs sm:text-sm font-black flex items-center justify-center gap-1 shadow-sm">
+                <span>🎧</span> <span>聽2號示範聲</span>
+              </button>
+            </div>
+
+            <!-- 3號聲 -->
+            <div class="flex flex-col gap-1.5">
+              <button onclick="handleAnswerSelect(3)" class="vol-btn w-full py-4 sm:py-7 px-3 rounded-3xl bg-emerald-100 hover:bg-emerald-200 border-4 border-emerald-400 text-emerald-950 shadow-md flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-2">
+                <span class="text-3xl sm:text-4xl">😊</span>
+                <div class="text-left sm:text-center">
+                  <div class="text-2xl sm:text-3xl font-black">3 號聲</div>
+                  <div class="text-lg font-black text-emerald-800">正常</div>
+                  <div class="text-xs font-bold text-emerald-700">60–65 dB</div>
+                </div>
+              </button>
+              <button onclick="playDemoVoice(3)" class="py-2 px-2 rounded-xl bg-white hover:bg-emerald-50 border-2 border-emerald-300 text-emerald-900 text-xs sm:text-sm font-black flex items-center justify-center gap-1 shadow-sm">
+                <span>🎧</span> <span>聽3號示範聲</span>
+              </button>
+            </div>
+
+            <!-- 4號聲 -->
+            <div class="flex flex-col gap-1.5">
+              <button onclick="handleAnswerSelect(4)" class="vol-btn w-full py-4 sm:py-8 px-3 rounded-3xl bg-amber-100 hover:bg-amber-200 border-4 border-amber-400 text-amber-950 shadow-md flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-2">
+                <span class="text-3xl sm:text-4xl">🗣️</span>
+                <div class="text-left sm:text-center">
+                  <div class="text-2xl sm:text-3xl font-black">4 號聲</div>
+                  <div class="text-lg font-black text-amber-800">大聲</div>
+                  <div class="text-xs font-bold text-amber-700">70–80 dB</div>
+                </div>
+              </button>
+              <button onclick="playDemoVoice(4)" class="py-2 px-2 rounded-xl bg-white hover:bg-amber-50 border-2 border-amber-300 text-amber-900 text-xs sm:text-sm font-black flex items-center justify-center gap-1 shadow-sm">
+                <span>🎧</span> <span>聽4號示範聲</span>
+              </button>
+            </div>
+
+            <!-- 5號聲 -->
+            <div class="flex flex-col gap-1.5">
+              <button onclick="handleAnswerSelect(5)" class="vol-btn w-full py-4 sm:py-9 px-3 rounded-3xl bg-rose-100 hover:bg-rose-200 border-4 border-rose-400 text-rose-950 shadow-md flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-2">
+                <span class="text-3xl sm:text-4xl">📣</span>
+                <div class="text-left sm:text-center">
+                  <div class="text-2xl sm:text-3xl font-black">5 號聲</div>
+                  <div class="text-lg font-black text-rose-800">喊叫</div>
+                  <div class="text-xs font-bold text-rose-700">85–110 dB</div>
+                </div>
+              </button>
+              <button onclick="playDemoVoice(5)" class="py-2 px-2 rounded-xl bg-white hover:bg-rose-50 border-2 border-rose-300 text-rose-900 text-xs sm:text-sm font-black flex items-center justify-center gap-1 shadow-sm">
+                <span>🎧</span> <span>聽5號示範聲</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================= -->
+        <!-- 闖關第二步：實戰發聲「保持 3 秒」+ 跨平台 WAV 錄音回聽  -->
+        <!-- ================================================= -->
+        <div id="step2Container" class="hidden mt-6 bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50 rounded-3xl p-5 sm:p-7 border-4 border-emerald-400 anim-pop">
+          <div class="text-center space-y-2 mb-5">
+            <span class="inline-block px-4 py-1 rounded-full bg-emerald-600 text-white font-black text-sm sm:text-base">
+              🎉 答啱咗！依家跟老師示範練習講一次！
+            </span>
+            <h3 id="step2TargetTitle" class="text-2xl sm:text-3xl font-black text-emerald-950">
+              請用「1號聲：細聲」講出練習句，並保持 3 秒！
+            </h3>
+            <p id="step2TargetRange" class="text-base sm:text-lg font-bold text-emerald-800">
+              目標音量範圍：20 – 30 dB
+            </p>
+          </div>
+
+          <!-- 題目專屬練習句 + 「🎧 聽下老師示範聲」大按鈕 -->
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-indigo-300 shadow-sm mb-5 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-center md:text-left">
+              <span class="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">
+                💬 練習講呢句說話：
+              </span>
+              <p id="step2PracticePhrase" class="text-2xl sm:text-3xl font-black text-indigo-950 mt-2">
+                「同學，可唔可以借支擦膠俾我呀？」
+              </p>
+            </div>
+
+            <button onclick="playCurrentQuestionDemo()" class="shrink-0 px-6 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-lg sm:text-xl shadow-md border-b-4 border-indigo-900 flex items-center gap-2.5 transition">
+              <span class="text-2xl">🎧</span> <span>聽下老師示範聲</span>
+            </button>
+          </div>
+
+          <!-- 練習進行中面板 (3秒偵測 + PCM WAV 同步錄音) -->
+          <div id="step2PracticeActiveBox" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <!-- 左側：即時分貝條與錄音控制 -->
+            <div class="bg-white rounded-3xl p-5 border-2 border-emerald-200 shadow-sm space-y-4">
+              <div class="flex justify-between items-center">
+                <span class="font-black text-slate-700 text-lg">目前音量：</span>
+                <span id="gameCurrentDbText" class="text-2xl font-black text-sky-600">0 dB (安靜)</span>
+              </div>
+
+              <!-- 視覺化五段分貝進度條 -->
+              <div class="relative h-10 bg-slate-100 rounded-2xl overflow-hidden border-2 border-slate-300 flex">
+                <div id="zoneBar1" class="w-1/5 h-full border-r border-slate-300 flex items-center justify-center text-xs font-black text-slate-500">1細聲</div>
+                <div id="zoneBar2" class="w-1/5 h-full border-r border-slate-300 flex items-center justify-center text-xs font-black text-slate-500">2小小聲</div>
+                <div id="zoneBar3" class="w-1/5 h-full border-r border-slate-300 flex items-center justify-center text-xs font-black text-slate-500">3正常</div>
+                <div id="zoneBar4" class="w-1/5 h-full border-r border-slate-300 flex items-center justify-center text-xs font-black text-slate-500">4大聲</div>
+                <div id="zoneBar5" class="w-1/5 h-full flex items-center justify-center text-xs font-black text-slate-500">5喊叫</div>
+                <div id="gameDbIndicator" class="absolute top-0 bottom-0 w-2.5 bg-rose-600 shadow-md transition-all duration-75" style="left: 0%;"></div>
+              </div>
+
+              <!-- WAV 錄音狀態提示 -->
+              <div class="flex items-center justify-between gap-2 bg-rose-50 px-3.5 py-2.5 rounded-xl border border-rose-200">
+                <span id="step2RecIndicator" class="text-sm font-black text-rose-700 flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full bg-rose-500 animate-ping"></span> 正在高清錄音中 (WAV)，請講出練習句…
+                </span>
+                <button onclick="restartStep2Recording()" class="shrink-0 text-xs font-black px-2.5 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 hover:bg-rose-100">
+                  重新錄音
+                </button>
+              </div>
+
+              <!-- 狀態提示文字 -->
+              <div id="gameHoldStatus" class="text-center py-2.5 px-3 rounded-xl bg-amber-50 text-amber-900 font-black text-base sm:text-lg border border-amber-200">
+                🎤 請對住咪高峰發出目標聲音...
+              </div>
+            </div>
+
+            <!-- 右側：3.0 秒圓形動畫進度環 -->
+            <div class="flex flex-col items-center justify-center bg-white rounded-3xl p-5 border-2 border-emerald-200 shadow-sm">
+              <div class="relative w-40 h-40 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="#E2E8F0" stroke-width="12" />
+                  <circle id="gameProgressCircle" cx="60" cy="60" r="50" fill="none" stroke="#10B981" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="gameHoldTimerText" class="text-3xl font-black text-emerald-700">0.0s</span>
+                  <span class="text-xs font-bold text-slate-500">目標 3.0 秒</span>
+                </div>
+              </div>
+
+              <!-- 無咪高峰輔助掣 -->
+              <button onmousedown="startSimulatedHold()" onmouseup="stopSimulatedHold()" onmouseleave="stopSimulatedHold()" ontouchstart="startSimulatedHold()" ontouchend="stopSimulatedHold()" class="mt-4 w-full py-3 px-4 rounded-2xl bg-indigo-100 hover:bg-indigo-200 active:bg-indigo-300 border-2 border-indigo-400 text-indigo-900 font-black text-sm sm:text-base shadow-sm transition">
+                👆 無咪高峰？按住模擬保持 3 秒
+              </button>
+            </div>
+          </div>
+
+          <!-- ================================================= -->
+          <!-- 完成 3 秒後顯示：高清放大錄音回聽 + 視覺音波 + 下一題 -->
+          <!-- ================================================= -->
+          <div id="step2SuccessReviewBox" class="hidden bg-white rounded-3xl p-5 sm:p-7 border-4 border-amber-400 shadow-md anim-pop space-y-5">
+            <div class="text-center space-y-1">
+              <div class="text-5xl mb-1">🌟🎉🌟</div>
+              <h4 class="text-2xl sm:text-3xl font-black text-emerald-800">好叻呀！你已經保持咗 3 秒！</h4>
+              <p class="text-base sm:text-lg font-bold text-slate-600">
+                系統已自動將你把聲放大，撳下面掣聽返自己把聲，再對比老師示範聲！
+              </p>
+            </div>
+
+            <!-- 無聲偵測親切提醒卡 (若錄到訊號極低時顯示) -->
+            <div id="step2SilentWarningCard" class="hidden bg-amber-50 border-3 border-2 border-amber-400 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="text-amber-950 font-black text-sm sm:text-base text-center sm:text-left">
+                ⚠️ 啱啱好似收唔到聲喎！請檢查平板/電腦有冇開咪，或者試下移近少少再講一次～
+              </div>
+              <button onclick="playSpeakerTestTone()" class="shrink-0 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-sm shadow-sm border-b-2 border-amber-600">
+                🔊 測試喇叭聲音
+              </button>
+            </div>
+
+            <!-- 錄音回聽 & 示範聲對比大按鈕區 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button id="btnPlayStep2Rec" onclick="playStep2Recording()" class="py-4 px-5 rounded-2xl bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-black text-lg sm:text-xl shadow-md border-b-4 border-rose-800 flex items-center justify-center gap-2.5 transition">
+                <span class="text-2xl">▶️</span> <span>聽返自己把聲（已放大音量）</span>
+              </button>
+
+              <button onclick="playCurrentQuestionDemo()" class="py-4 px-5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 active:scale-95 text-white font-black text-lg sm:text-xl shadow-md border-b-4 border-indigo-800 flex items-center justify-center gap-2.5 transition">
+                <span class="text-2xl">🎧</span> <span>聽老師示範聲對比</span>
+              </button>
+            </div>
+
+            <!-- 視覺化回聽音波與播放進度條 (播放錄音時顯示) -->
+            <div id="step2PlaybackVisualBox" class="hidden bg-rose-50 rounded-2xl p-4 border-2 border-rose-300 space-y-2.5 anim-pop">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-rose-900 flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-rose-500 animate-ping"></span>
+                  🔊 正在播放你嘅錄音（增益 <span id="step2AppliedGainLabel">250%</span>）…
+                </span>
+                <span id="step2PlaybackTimeText" class="text-sm font-black text-rose-700">0.0s / 0.0s</span>
+              </div>
+              <!-- 動態跳動回聽音量條 -->
+              <div id="step2PlaybackBars" class="flex items-end justify-center gap-1.5 h-12 bg-white rounded-xl p-2 border border-rose-200">
+              </div>
+              <!-- 播放進度條 -->
+              <div class="w-full h-3 bg-rose-200 rounded-full overflow-hidden">
+                <div id="step2PlaybackProgressBar" class="h-full bg-rose-500 transition-all duration-75" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- 回聽音量增益快捷微調列 -->
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+                <span class="text-sm font-black text-slate-700 shrink-0">🔊 回聽放大：</span>
+                <input type="range" id="step2GainSlider" min="100" max="400" step="10" value="250" oninput="syncPlaybackGain(this.value)" class="w-full accent-rose-500 h-2.5 rounded-lg cursor-pointer">
+                <span id="step2GainText" class="text-sm font-black text-rose-600 w-12 text-right">250%</span>
+              </div>
+              <label class="flex items-center gap-2 text-sm font-black text-slate-700 cursor-pointer">
+                <input type="checkbox" id="chkAutoNormalizeStep2" checked onchange="syncAutoNormalize(this.checked)" class="w-4 h-4 accent-emerald-600 rounded">
+                <span>✨ 自動標準化放大細聲</span>
+              </label>
+            </div>
+
+            <!-- 底部操作：再錄一次 vs 下一題 -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t-2 border-slate-100">
+              <button onclick="retryStep2Practice()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base sm:text-lg border-2 border-slate-300 flex items-center justify-center gap-2 transition">
+                <span>🔄</span> <span>再錄一次</span>
+              </button>
+
+              <button onclick="goToNextQuestion()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-xl shadow-lg border-b-4 border-emerald-800 flex items-center justify-center gap-2 transition">
+                <span>➡️</span> <span>下一題</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁二：聲量測試與錄音室 (即時分貝儀 + 耳返 + WAV錄音回聽小天地) -->
+    <!-- ========================================================= -->
+    <section id="section-meter" class="hidden space-y-6">
+      
+      <!-- 1. 即時分貝儀與麥克風裝置設定 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-sky-200">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black text-sky-900">🎤 即時分貝測試儀</h2>
+            <p class="text-base font-bold text-slate-600 mt-1">試下用唔同嘅聲音說話，睇下燈號同音波點樣跳動！</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btnToggleMic" onclick="toggleMicrophone()" class="px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg shadow-md border-b-4 border-emerald-700 flex items-center gap-2 transition">
+              <span>🎙️</span> <span id="micBtnLabel">開啟咪高峰偵測</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 麥克風選擇下拉選單 & 即時耳返監聽開關 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5 bg-sky-50/80 p-4 rounded-2xl border-2 border-sky-200">
+          <!-- 麥克風裝置選擇 -->
+          <div>
+            <label for="micDeviceSelect" class="block text-sm font-black text-sky-950 mb-1.5">
+              🎙️ 選擇收音咪高峰（已關閉自動降噪以清晰收錄細聲）：
+            </label>
+            <div class="flex gap-2">
+              <select id="micDeviceSelect" onchange="switchAudioInputDevice(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-white border-2 border-sky-300 font-bold text-sm text-slate-800">
+                <option value="">預設系統咪高峰</option>
+              </select>
+              <button onclick="refreshMicDevices()" title="重新搜尋咪高峰" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 border-2 border-sky-300 font-black text-sm shrink-0">
+                🔄
+              </button>
+            </div>
+          </div>
+
+          <!-- 即時耳返監聽開關 -->
+          <div class="flex flex-col justify-between bg-white p-3.5 rounded-xl border-2 border-indigo-200">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-black text-indigo-950 text-base">🎧 即時耳返監聽（邊講邊聽自己把聲）</span>
+              <button id="btnMonitorToggle" onclick="toggleLiveMonitor()" class="px-4 py-1.5 rounded-xl bg-slate-200 text-slate-700 font-black text-sm border-2 border-slate-300 transition">
+                已關閉
+              </button>
+            </div>
+            <p class="text-xs font-bold text-amber-700 mt-1.5 flex items-center gap-1">
+              <span>🎧 溫馨提示：建議戴耳機使用，避免喇叭產生回音嘯叫。</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 即時分貝大顯示屏與跳動音波動畫 -->
+        <div class="bg-slate-900 rounded-3xl p-6 text-white shadow-inner border-4 border-slate-700">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-center md:text-left">
+              <div class="text-sm font-bold text-slate-400 uppercase tracking-wider">目前偵測音量</div>
+              <div class="flex items-baseline justify-center md:justify-start gap-2 my-1">
+                <span id="meterDbValue" class="text-6xl sm:text-7xl font-black text-emerald-400">--</span>
+                <span class="text-2xl font-bold text-slate-300">dB</span>
+              </div>
+              <div id="meterLevelBadge" class="inline-block px-4 py-1.5 rounded-xl bg-slate-800 text-amber-300 font-black text-lg border border-slate-600">
+                等待開啟咪高峰或使用模擬滑桿
+              </div>
+            </div>
+
+            <!-- 20 條跳動音波柱 -->
+            <div id="waveContainer" class="flex items-end justify-center gap-1.5 sm:gap-2 h-32 w-full md:w-2/3 bg-slate-800/70 rounded-2xl p-4 border border-slate-700">
+            </div>
+          </div>
+
+          <!-- 1-5 號燈號指示燈列 -->
+          <div class="grid grid-cols-5 gap-2 sm:gap-3 mt-6">
+            <div id="lamp-1" class="py-3 px-2 rounded-2xl bg-slate-800 border-2 border-slate-700 text-center transition-all">
+              <div class="text-2xl">🤫</div>
+              <div class="font-black text-sm sm:text-base mt-1">1 細聲</div>
+              <div class="text-xs text-slate-400">20-30dB</div>
+            </div>
+            <div id="lamp-2" class="py-3 px-2 rounded-2xl bg-slate-800 border-2 border-slate-700 text-center transition-all">
+              <div class="text-2xl">🙂</div>
+              <div class="font-black text-sm sm:text-base mt-1">2 小小聲</div>
+              <div class="text-xs text-slate-400">40-50dB</div>
+            </div>
+            <div id="lamp-3" class="py-3 px-2 rounded-2xl bg-slate-800 border-2 border-slate-700 text-center transition-all">
+              <div class="text-2xl">😊</div>
+              <div class="font-black text-sm sm:text-base mt-1">3 正常</div>
+              <div class="text-xs text-slate-400">60-65dB</div>
+            </div>
+            <div id="lamp-4" class="py-3 px-2 rounded-2xl bg-slate-800 border-2 border-slate-700 text-center transition-all">
+              <div class="text-2xl">🗣️</div>
+              <div class="font-black text-sm sm:text-base mt-1">4 大聲</div>
+              <div class="text-xs text-slate-400">70-80dB</div>
+            </div>
+            <div id="lamp-5" class="py-3 px-2 rounded-2xl bg-slate-800 border-2 border-slate-700 text-center transition-all">
+              <div class="text-2xl">📣</div>
+              <div class="font-black text-sm sm:text-base mt-1">5 喊叫</div>
+              <div class="text-xs text-slate-400">85-110dB</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 老師微調工具列：咪高峰靈敏度 & 無咪模擬滑桿 -->
+        <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border-2 border-slate-200">
+          <div>
+            <label class="block text-sm font-black text-slate-700 mb-1">
+              🎛️ 咪高峰靈敏度微調：<span id="micGainLabel" class="text-sky-600">0 dB</span>
+            </label>
+            <input type="range" id="micGainSlider" min="-20" max="20" value="0" oninput="updateMicGain(this.value)" class="w-full accent-sky-600 h-3 rounded-lg cursor-pointer">
+            <p class="text-xs text-slate-500 mt-1">如果課室比較嘈，可以向左調低少少數值。</p>
+          </div>
+          <div>
+            <label class="block text-sm font-black text-slate-700 mb-1">
+              🎚️ 模擬音量測試滑桿 (無咪高峰適用)：<span id="simDbLabel" class="text-indigo-600">關閉</span>
+            </label>
+            <input type="range" id="simDbSlider" min="15" max="110" value="15" oninput="updateSimulatedDb(this.value)" class="w-full accent-indigo-600 h-3 rounded-lg cursor-pointer">
+            <p class="text-xs text-slate-500 mt-1">拖動滑桿可直接模擬唔同分貝效果（拉到最左關閉模擬）。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 獨立「🎙️ 錄音回聽小天地 (16-bit PCM WAV 高清放大引擎)」 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-rose-200">
+        <div class="mb-5">
+          <h2 class="text-2xl sm:text-3xl font-black text-rose-900">🎙️ 錄音回聽小天地（iPad / 電腦通用高清版）</h2>
+          <p class="text-base sm:text-lg font-bold text-slate-600 mt-1">
+            錄低自己講嘢把聲（最長 10 秒），系統會自動放大細聲並分析你用咗幾多號聲！
+          </p>
+        </div>
+
+        <div class="bg-rose-50/70 rounded-3xl p-5 sm:p-6 border-2 border-rose-200 space-y-5">
+          <!-- 回聽音量放大滑桿 (100% - 400%) & 自動標準化 -->
+          <div class="bg-white rounded-2xl p-4 border-2 border-rose-200 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3 flex-1 min-w-[240px]">
+              <span class="text-base font-black text-rose-900 shrink-0">🔊 回聽音量放大：</span>
+              <input type="range" id="studioGainSlider" min="100" max="400" step="10" value="250" oninput="syncPlaybackGain(this.value)" class="w-full accent-rose-500 h-3 rounded-lg cursor-pointer">
+              <span id="studioGainText" class="text-lg font-black text-rose-600 w-14 text-right">250%</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <label class="flex items-center gap-2 text-sm sm:text-base font-black text-slate-700 cursor-pointer">
+                <input type="checkbox" id="chkAutoNormalizeStudio" checked onchange="syncAutoNormalize(this.checked)" class="w-5 h-5 accent-emerald-600 rounded">
+                <span>✨ 自動標準化放大</span>
+              </label>
+
+              <button onclick="playSpeakerTestTone()" class="px-3.5 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-sm border border-sky-300">
+                🔊 測試喇叭聲音
+              </button>
+            </div>
+          </div>
+
+          <!-- 錄音控制大按鈕列 -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button id="btnStudioRecord" onclick="toggleStudioRecording()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-black text-xl shadow-md border-b-4 border-rose-800 flex items-center justify-center gap-2.5 transition">
+              <span class="text-2xl">🔴</span> <span id="studioRecordLabel">開始錄音 (最長 10 秒)</span>
+            </button>
+
+            <button id="btnStudioPlay" onclick="playStudioRecording()" disabled class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-slate-300 text-slate-500 font-black text-xl shadow-sm border-b-4 border-slate-400 flex items-center justify-center gap-2.5 transition cursor-not-allowed">
+              <span class="text-2xl">▶️</span> <span>播放我嘅錄音</span>
+            </button>
+
+            <a id="btnStudioDownloadWav" download="我的練習錄音.wav" class="hidden w-full sm:w-auto px-5 py-4 rounded-2xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-black text-base border-2 border-indigo-300 flex items-center justify-center gap-2 transition">
+              <span>💾</span> <span>下載 WAV</span>
+            </a>
+          </div>
+
+          <!-- 錄音倒數與進行中動畫 -->
+          <div id="studioRecordingStatus" class="hidden text-center bg-white rounded-2xl p-4 border-2 border-rose-400 anim-pop">
+            <div class="flex items-center justify-center gap-3 text-rose-600 font-black text-xl">
+              <span class="w-4 h-4 rounded-full bg-rose-600 animate-ping"></span>
+              <span>正在高清錄音中… 剩餘 <span id="studioCountdownText" class="text-2xl">10</span> 秒</span>
+            </div>
+            <p class="text-sm font-bold text-slate-500 mt-1">講完可以隨時按「⏹️ 停止錄音」</p>
+          </div>
+
+          <!-- 無聲偵測親切提醒卡 -->
+          <div id="studioSilentWarningCard" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 anim-pop">
+            <div class="text-amber-950 font-black text-base text-center sm:text-left">
+              ⚠️ 啱啱好似收唔到聲喎！請檢查平板/電腦有冇開咪，或者試下移近少少再講一次～
+            </div>
+            <button onclick="playSpeakerTestTone()" class="shrink-0 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-sm shadow-sm border-b-2 border-amber-600">
+              🔊 測試喇叭聲音
+            </button>
+          </div>
+
+          <!-- 視覺化回聽音波與播放進度條 -->
+          <div id="studioPlaybackVisualBox" class="hidden bg-white rounded-2xl p-4 border-2 border-emerald-400 space-y-2.5 anim-pop">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-emerald-900 flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+                🔊 正在播放錄音（已放大音量）…
+              </span>
+              <span id="studioPlaybackTimeText" class="text-sm font-black text-emerald-700">0.0s / 0.0s</span>
+            </div>
+            <div id="studioPlaybackBars" class="flex items-end justify-center gap-1.5 h-14 bg-slate-50 rounded-xl p-2 border border-slate-200">
+            </div>
+            <div class="w-full h-3 bg-emerald-100 rounded-full overflow-hidden">
+              <div id="studioPlaybackProgressBar" class="h-full bg-emerald-500 transition-all duration-75" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- 錄音結果評估卡片 -->
+          <div id="studioResultCard" class="hidden bg-white rounded-2xl p-5 border-2 border-emerald-300 shadow-sm text-center space-y-2 anim-pop">
+            <div class="text-sm font-black text-emerald-700">📊 錄音音量分析結果</div>
+            <div id="studioResultMainText" class="text-2xl sm:text-3xl font-black text-slate-900">
+              你頭先用咗：3 號 正常 (62 dB)
+            </div>
+            <div id="studioResultSubText" class="text-base font-bold text-slate-600">
+              平均音量：62 dB ｜ 最高音量：65 dB
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 「🎧 1–5 號標準示範聲對比板」 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-indigo-200">
+        <div class="mb-5">
+          <h2 class="text-2xl sm:text-3xl font-black text-indigo-900">🎧 1–5 號標準示範聲對比板</h2>
+          <p class="text-base sm:text-lg font-bold text-slate-600 mt-1">
+            聽完自己錄音之後，按下面 1 至 5 號掣聽下老師示範聲，比較下邊個最似！
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+          <button onclick="playDemoVoice(1)" class="vol-btn py-4 px-3 rounded-3xl bg-teal-100 hover:bg-teal-200 border-4 border-teal-400 text-teal-950 shadow-sm flex flex-col items-center gap-1.5">
+            <span class="text-3xl">🤫</span>
+            <span class="text-xl font-black">1號 細聲</span>
+            <span class="text-xs font-bold text-teal-800">20–30 dB</span>
+            <span class="mt-1 px-3 py-1 rounded-full bg-white text-xs font-black text-teal-900">🎧 試聽</span>
+          </button>
+
+          <button onclick="playDemoVoice(2)" class="vol-btn py-4 px-3 rounded-3xl bg-sky-100 hover:bg-sky-200 border-4 border-sky-400 text-sky-950 shadow-sm flex flex-col items-center gap-1.5">
+            <span class="text-3xl">🙂</span>
+            <span class="text-xl font-black">2號 小小聲</span>
+            <span class="text-xs font-bold text-sky-800">40–50 dB</span>
+            <span class="mt-1 px-3 py-1 rounded-full bg-white text-xs font-black text-sky-900">🎧 試聽</span>
+          </button>
+
+          <button onclick="playDemoVoice(3)" class="vol-btn py-4 px-3 rounded-3xl bg-emerald-100 hover:bg-emerald-200 border-4 border-emerald-400 text-emerald-950 shadow-sm flex flex-col items-center gap-1.5">
+            <span class="text-3xl">😊</span>
+            <span class="text-xl font-black">3號 正常</span>
+            <span class="text-xs font-bold text-emerald-800">60–65 dB</span>
+            <span class="mt-1 px-3 py-1 rounded-full bg-white text-xs font-black text-emerald-900">🎧 試聽</span>
+          </button>
+
+          <button onclick="playDemoVoice(4)" class="vol-btn py-4 px-3 rounded-3xl bg-amber-100 hover:bg-amber-200 border-4 border-amber-400 text-amber-950 shadow-sm flex flex-col items-center gap-1.5">
+            <span class="text-3xl">🗣️</span>
+            <span class="text-xl font-black">4號 大聲</span>
+            <span class="text-xs font-bold text-amber-800">70–80 dB</span>
+            <span class="mt-1 px-3 py-1 rounded-full bg-white text-xs font-black text-amber-900">🎧 試聽</span>
+          </button>
+
+          <button onclick="playDemoVoice(5)" class="vol-btn py-4 px-3 rounded-3xl bg-rose-100 hover:bg-rose-200 border-4 border-rose-400 text-rose-950 shadow-sm flex flex-col items-center gap-1.5">
+            <span class="text-3xl">📣</span>
+            <span class="text-xl font-black">5號 喊叫</span>
+            <span class="text-xs font-bold text-rose-800">85–110 dB</span>
+            <span class="mt-1 px-3 py-1 rounded-full bg-white text-xs font-black text-rose-900">🎧 試聽</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 分頁三：聲量小百科 (1-5號聲圖文教學 + 示範聲試聽)          -->
+    <!-- ========================================================= -->
+    <section id="section-guide" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-amber-200">
+        <div class="mb-6">
+          <h2 class="text-2xl sm:text-3xl font-black text-amber-900">📖 1 至 5 號聲量小百科</h2>
+          <p class="text-base sm:text-lg font-bold text-slate-600 mt-1">點擊任何一張卡片或「🎧 聽聽示範聲」，貓頭鷹老師就會讀出標準音量示範俾你聽！</p>
+        </div>
+
+        <div id="guideCardsContainer" class="space-y-4">
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 錯題庫重溫互動視窗 (Modal) -->
+  <div id="wrongBankModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col border-4 border-rose-300 shadow-2xl overflow-hidden anim-pop">
+      <div class="p-4 sm:p-6 bg-rose-50 border-b-2 border-rose-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-black text-rose-950">📕 我的錯題重溫庫</h2>
+          <p class="text-sm font-bold text-rose-800">答錯 3 次嘅題目會自動記低喺度，一齊重練就會變叻！</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="startWrongQuestionsPractice()" class="px-4 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black text-sm sm:text-base shadow-sm border-b-4 border-rose-700 flex items-center gap-1.5">
+            <span>🔄</span> <span>開始錯題重練</span>
+          </button>
+          <button onclick="clearWrongQuestions()" class="px-3.5 py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm border-2 border-slate-300">
+            🗑️ 清空
+          </button>
+          <button onclick="closeWrongBankModal()" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-black text-sm sm:text-base">
+            ✕ 關閉
+          </button>
+        </div>
+      </div>
+      <div id="wrongListContainer" class="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
+      </div>
+    </div>
+  </div>
+
+  <!-- 過關彩色紙碎 (Confetti) 畫布 -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <script>
+    /**
+     * ============================================================================
+     * 一、1–5 號聲量等級標準定義 (含階梯提示音增益 & 示範聲設定)
+     * ============================================================================
+     */
+    const VOLUME_LEVELS = {
+      1: {
+        level: 1,
+        name: "細聲",
+        subName: "耳語、氣音",
+        dbText: "20 – 30 dB",
+        minDb: 18,
+        maxDb: 36,
+        emoji: "🤫",
+        colorBg: "bg-teal-100",
+        colorBorder: "border-teal-400",
+        colorText: "text-teal-900",
+        beepGain: 0.05,
+        beepFreq: 392.0,
+        ttsVolume: 0.24,
+        ttsRateFactor: 0.92,
+        ttsPitch: 0.95,
+        desc: "喺圖書館或者深夜裡湊喺耳邊講悄悄話，距離 1 公尺外幾乎聽唔清楚內容。",
+        demoSentence: "噓……呢個係一號細聲，喺圖書館講悄悄話唔會嘈到人。"
+      },
+      2: {
+        level: 2,
+        name: "小小聲",
+        subName: "輕聲細語",
+        dbText: "40 – 50 dB",
+        minDb: 36,
+        maxDb: 55,
+        emoji: "🙂",
+        colorBg: "bg-sky-100",
+        colorBorder: "border-sky-400",
+        colorText: "text-sky-900",
+        beepGain: 0.12,
+        beepFreq: 440.0,
+        ttsVolume: 0.45,
+        ttsRateFactor: 0.96,
+        ttsPitch: 1.0,
+        desc: "喺安靜課室做功課、咖啡廳或者診所候診低聲交談，聲音柔和，唔會打擾到其他人。",
+        demoSentence: "你好呀，呢個係二號小小聲，喺課室做功課或者診所傾計最啱。"
+      },
+      3: {
+        level: 3,
+        name: "正常",
+        subName: "一般對話",
+        dbText: "60 – 65 dB",
+        minDb: 55,
+        maxDb: 69,
+        emoji: "😊",
+        colorBg: "bg-emerald-100",
+        colorBorder: "border-emerald-400",
+        colorText: "text-emerald-900",
+        beepGain: 0.25,
+        beepFreq: 523.25,
+        ttsVolume: 0.70,
+        ttsRateFactor: 1.0,
+        ttsPitch: 1.05,
+        desc: "兩個人面對面自然聊天、舉手答問題或者跟家人說話，人耳聽起嚟最舒服清晰。",
+        demoSentence: "老師早晨！呢個係三號正常聲，面對面傾計同答問題最清楚舒服。"
+      },
+      4: {
+        level: 4,
+        name: "大聲",
+        subName: "提高音量",
+        dbText: "70 – 80 dB",
+        minDb: 69,
+        maxDb: 84,
+        emoji: "🗣️",
+        colorBg: "bg-amber-100",
+        colorBorder: "border-amber-400",
+        colorText: "text-amber-900",
+        beepGain: 0.42,
+        beepFreq: 659.25,
+        ttsVolume: 0.92,
+        ttsRateFactor: 1.04,
+        ttsPitch: 1.12,
+        desc: "隔著房間叫人、全班面前演講，或者喺吵雜茶餐廳點餐而刻意拉高嗓門。",
+        demoSentence: "各位同學請注意！呢個係四號大聲，上台演講或者隔住間房叫人先聽到！"
+      },
+      5: {
+        level: 5,
+        name: "喊叫",
+        subName: "大吼、尖叫",
+        dbText: "85 – 110 dB",
+        minDb: 84,
+        maxDb: 120,
+        emoji: "📣",
+        colorBg: "bg-rose-100",
+        colorBorder: "border-rose-400",
+        colorText: "text-rose-900",
+        beepGain: 0.65,
+        beepFreq: 783.99,
+        ttsVolume: 1.0,
+        ttsRateFactor: 1.10,
+        ttsPitch: 1.22,
+        desc: "運動會吶喊加油、操場遠處叫停危險、緊急求救（長時間處於 85 dB 以上會對聽力造成負擔）。",
+        demoSentence: "加油呀！小心有車！呢個係五號喊叫聲，只可以喺運動會或者緊急求救先用！"
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 二、完整 100 題香港小學生日常社交情景題庫 (每個等級 20 題，共 100 題)
+     * ============================================================================
+     */
+    const QUESTION_BANK = [
+      // ---------------- 1號聲：細聲（耳語、氣音） 20題 ----------------
+      { id: 1, level: 1, place: "學校圖書館", icon: "📚", question: "喺學校圖書館入面，大家都好安靜睇書，你想問隔離同學借支擦膠。", practicePhrase: "同學，可唔可以借支擦膠俾我呀？", hint: "圖書館要非常安靜，唔可以嘈到人睇書，要湊埋耳邊用細聲講。" },
+      { id: 2, level: 1, place: "屋企深夜睡房", icon: "🌙", question: "夜晚十一點，爸爸媽媽已經瞓著咗，你想同細佬講「我去廁所先」。", practicePhrase: "細佬，我去廁所先呀。", hint: "深夜大家都瞓緊覺，講嘢要好細聲，唔好整醒家人。" },
+      { id: 3, level: 1, place: "戲院", icon: "🎬", question: "喺戲院睇緊電影，全場黑媽媽好安靜，你想同媽媽講「我想飲水」。", practicePhrase: "媽媽，我想飲啖水呀。", hint: "戲院睇戲時要保持安靜，只可以湊喺媽媽耳邊細聲講。" },
+      { id: 4, level: 1, place: "課室默書", icon: "✍️", question: "課室做緊默書，老師行緊過嚟，你支鉛筆斷咗芯，想同隔離同學借筆。", practicePhrase: "唔該，借支鉛筆俾我好唔好？", hint: "默書時課室好靜，只可以用氣音細聲借筆。" },
+      { id: 5, level: 1, place: "博物館", icon: "🏛️", question: "去香港科學館或博物館參觀，隔離有導賞員講緊解，你想同同學講「呢個好得意」。", practicePhrase: "你睇下，呢個展品好得意呀。", hint: "博物館內要尊重其他參觀人士，要細聲傾計。" },
+      { id: 6, level: 1, place: "屋企客廳", icon: "😴", question: "婆婆喺梳化瞓緊午覺，你想入房攞書包，同哥哥講「行細力啲」。", practicePhrase: "哥哥，婆婆瞓緊覺，行細力啲呀。", hint: "婆婆瞓緊覺，用1號細聲講悄悄話就唔會嘈醒佢。" },
+      { id: 7, level: 1, place: "文化中心音樂廳", icon: "🎻", question: "去文化中心聽音樂會，台上有人拉緊小提琴，你想問爸爸「仲有幾耐完」。", practicePhrase: "爸爸，音樂會仲有幾耐完呀？", hint: "音樂會表演期間要極度安靜，只可以耳語細聲問。" },
+      { id: 8, level: 1, place: "課室生日驚喜", icon: "🎂", question: "同學行緊入課室，你同幾個朋友匿埋準備俾生日驚喜，互相講「噓，佢嚟緊啦」。", practicePhrase: "噓，唔好出聲，佢行緊過嚟啦。", hint: "準備驚喜唔可以俾主角聽到，一定要用1號細聲講悄悄話！" },
+      { id: 9, level: 1, place: "醫院病房", icon: "🏥", question: "去醫院探病，隔離床位嘅病人閉埋眼休息緊，你同媽媽講「我擺低生果喺度」。", practicePhrase: "媽媽，我擺低袋生果喺度啦。", hint: "病房入面病人需要休息，說話要好細聲。" },
+      { id: 10, level: 1, place: "早會禮堂", icon: "🙏", question: "學校早會全校同學低頭靜默緊，你發現前面同學跌咗張紙巾，想提醒佢。", practicePhrase: "喂，你跌咗張紙巾喺地下呀。", hint: "全校靜默時間好安靜，湊近少少用細聲提醒就夠啦。" },
+      { id: 11, level: 1, place: "公共圖書館", icon: "📖", question: "星期六去公共圖書館溫習，你想問媽媽「我可唔可以去揀多本書」。", practicePhrase: "媽媽，我可唔可以去揀多本故事書？", hint: "公共圖書館內要守規矩保持安靜，用1號細聲同媽媽講。" },
+      { id: 12, level: 1, place: "自修室", icon: "📝", question: "喺社區中心自修室，好多大哥哥大姐姐溫緊書，你同同學講「我寫完功課啦」。", practicePhrase: "我寫完今日嘅功課啦。", hint: "自修室大家都好專心，要用耳語細聲講。" },
+      { id: 13, level: 1, place: "課室測驗", icon: "📄", question: "英文測驗做完之後要安靜坐好，你想細聲問隔離同學「你檢查完未」。", practicePhrase: "你份測驗卷檢查完未呀？", hint: "其他同學仲做緊卷，只可以用1號細聲講悄悄話。" },
+      { id: 14, level: 1, place: "安靜教堂", icon: "🕊️", question: "跟屋企人去安靜嘅教堂參觀，你想問爸爸「呢幅畫係咩嚟㗎」。", practicePhrase: "爸爸，牆上面呢幅畫係咩嚟㗎？", hint: "莊嚴安靜嘅地方唔可以大聲說話，要用細聲問。" },
+      { id: 15, level: 1, place: "BB床邊", icon: "👶", question: "表弟啱啱喺BB車入面瞓著咗，你同阿姨講「BB瞓得好甜呀」。", practicePhrase: "阿姨，BB瞓得好甜呀。", hint: "BB好容易俾聲音嚇醒，要好細聲講話。" },
+      { id: 16, level: 1, place: "學校電腦室", icon: "💻", question: "喺學校電腦室，大家都戴住耳筒做練習，你想問隔離同學「點樣儲存檔案」。", practicePhrase: "請問點樣按掣儲存檔案呀？", hint: "電腦室好安靜，湊埋去細聲問同學就唔會影響人。" },
+      { id: 17, level: 1, place: "禮堂睇話劇", icon: "🎭", question: "喺禮堂睇緊話劇表演，燈光暗晒，你想同隔離同學講「個主角好叻呀」。", practicePhrase: "你睇，台上個主角演得好叻呀。", hint: "睇話劇時要安靜尊重演員，用1號細聲講悄悄話。" },
+      { id: 18, level: 1, place: "露營帳篷", icon: "🛏️", question: "去露營夜晚熄晒燈，大家瞓喺帳篷入面，你想同隔離同學講「聽日見」。", practicePhrase: "早抖啦，我哋聽日朝早見。", hint: "營地夜晚好靜，講晚安要用1號細聲。" },
+      { id: 19, level: 1, place: "校務處門口", icon: "🏫", question: "企喺校長室門口等老師，入面開緊會，你同同學講「我哋企好啲等老師」。", practicePhrase: "入面開緊會，我哋企好啲等老師。", hint: "校長室開緊會，喺門口要細聲說話。" },
+      { id: 20, level: 1, place: "課室座位", icon: "🤫", question: "你想話俾好朋友知一個小秘密，唔想俾隔離其他同學聽到。", practicePhrase: "我話個小秘密俾你知呀。", hint: "講秘密當然要湊喺耳邊用1號細聲講啦！" },
+
+      // ---------------- 2號聲：小小聲（輕聲細語） 20題 ----------------
+      { id: 21, level: 2, place: "診所候診室", icon: "🩺", question: "喺診所等睇醫生，隔離坐咗幾個唔舒服嘅病人，你同媽媽講「我想去洗手間」。", practicePhrase: "媽媽，我想去一去洗手間。", hint: "診所比較安靜，用2號小小聲同媽媽講，唔會打擾其他病人。" },
+      { id: 22, level: 2, place: "課室分組討論", icon: "👥", question: "上常識堂分組討論，每組四個人圍埋一齊，你要同組員商量畫咩圖畫。", practicePhrase: "我哋一齊畫個保護地球嘅海報好唔好？", hint: "分組討論只需俾同組同學聽到，用2號小小聲最啱，唔會嘈到隔離組。" },
+      { id: 23, level: 2, place: "港鐵車廂", icon: "🚇", question: "搭緊港鐵（地鐵），車廂入面好多乘客睇緊手機，你同爸爸講「下個站要落車啦」。", practicePhrase: "爸爸，下個站就到，我哋準備落車啦。", hint: "喺港鐵車廂要顧及公德，用2號小小聲交談就唔會嘈到其他乘客。" },
+      { id: 24, level: 2, place: "安靜咖啡廳", icon: "☕", question: "跟爸爸媽媽去安靜嘅咖啡廳食蛋糕，你想同媽媽講「呢件士多啤梨蛋糕好好味」。", practicePhrase: "媽媽，呢件士多啤梨蛋糕好好味呀。", hint: "安靜嘅咖啡廳適合用柔和嘅2號小小聲傾計。" },
+      { id: 25, level: 2, place: "九巴上層", icon: "🚌", question: "坐喺雙層巴士上層，車廂好安靜，你同坐隔離嘅同學傾計講下今日上堂嘅事。", practicePhrase: "今日視藝堂畫水彩畫真係好好玩。", hint: "巴士上用2號小小聲傾計，隔離同學聽到，又唔會打擾全車人。" },
+      { id: 26, level: 2, place: "視藝室", icon: "🎨", question: "上視藝堂大家專心畫緊水彩畫，你想問坐對面嘅同學「可唔可以借綠色顏料」。", practicePhrase: "唔該，可唔可以借綠色顏料俾我呀？", hint: "畫畫時課室氣氛輕鬆安靜，用2號小小聲借嘢好有禮貌。" },
+      { id: 27, level: 2, place: "小息走廊", icon: "🚶", question: "全班排隊行緊去禮堂，老師話要保持安靜，你同前面同學講「你條鞋帶鬆咗」。", practicePhrase: "小心呀，你右腳條鞋帶鬆咗。", hint: "排隊行路時唔可以大聲喧嘩，用2號小小聲提醒同學。" },
+      { id: 28, level: 2, place: "寧靜西餐廳", icon: "🍝", question: "喺一間環境好寧靜嘅西餐廳食晚餐，你同爸爸講「我想飲粟米湯」。", practicePhrase: "爸爸，我想飲一碗熱粟米湯。", hint: "寧靜嘅餐廳要用2號小小聲說話，保持餐桌禮儀。" },
+      { id: 29, level: 2, place: "商場書店", icon: "📕", question: "去商場嘅書店買故事書，隔離有人睇緊書，你同媽媽講「我想買呢本恐龍書」。", practicePhrase: "媽媽，我想買呢本恐龍百科全書。", hint: "書店入面有好多讀者，用2號小小聲同媽媽講就啱啱好。" },
+      { id: 30, level: 2, place: "商場升降機", icon: "🛗", question: "喺商場搭升降機（𨋢），入面有幾個陌生人，你同哥哥講「我哋要去三樓」。", practicePhrase: "哥哥，我哋一陣要去三樓買文具。", hint: "升降機空間好細，用2號小小聲說話最斯文。" },
+      { id: 31, level: 2, place: "學校校車", icon: "🚐", question: "放學搭校車返屋企，前面有同學閉目養神，你同隔離同學低聲傾計。", practicePhrase: "你返到屋企會先做中文定數學功課呀？", hint: "校車上用2號小小聲傾計，唔會嘈到司機叔叔同其他同學。" },
+      { id: 32, level: 2, place: "課室門口走廊", icon: "🏫", question: "小息時行過其他班課室門口，見到入面仲上緊堂，你同同學講「行快啲去操場」。", practicePhrase: "人哋仲上緊堂，我哋行細步啲去操場。", hint: "經過上緊堂嘅課室，要用2號小小聲說話，唔好影響人上堂。" },
+      { id: 33, level: 2, place: "牙科保健診所", icon: "🦷", question: "去學童牙科保健中心等檢查牙齒，你同媽媽講「我今日刷得好乾淨」。", practicePhrase: "媽媽，我朝早刷牙刷得好乾淨㗎。", hint: "牙科診所環境安靜，用2號小小聲同媽媽講。" },
+      { id: 34, level: 2, place: "理髮店", icon: "💇", question: "喺理髮店剪緊頭髮，隔離有客人洗緊頭，你同髮型師哥哥講「唔該剪短少少」。", practicePhrase: "哥哥，唔該幫我前面劉海剪短少少。", hint: "理髮店距離好近，用2號小小聲講髮型師已經聽得好清楚。" },
+      { id: 35, level: 2, place: "綠色專線小巴", icon: "🚐", question: "搭綠色專線小巴，坐喺司機後面，你想同媽媽講「一陣去公園玩好唔好」。", practicePhrase: "媽媽，一陣落車去公園玩滑梯好唔好？", hint: "小巴車廂細，用2號小小聲傾計唔會影響司機駕駛。" },
+      { id: 36, level: 2, place: "課室自習班", icon: "✏️", question: "放學後留喺課室功課輔導班，你想問隔離同學「呢題數學點計」。", practicePhrase: "請問呢一題加減數應該點樣計呀？", hint: "功課班大家做緊功課，用2號小小聲問問題唔會嘈到其他人。" },
+      { id: 37, level: 2, place: "海洋館水族館", icon: "🐠", question: "去海洋公園水族館睇魚，大家都靜靜地欣賞，你同爸爸講「條魔鬼魚好大條」。", practicePhrase: "爸爸你睇，游緊過嚟嗰條魔鬼魚好大條。", hint: "水族館環境幽靜，用2號小小聲分享開心感覺。" },
+      { id: 38, level: 2, place: "屋企客廳", icon: "📺", question: "爸爸喺客廳睇緊新聞，你想問坐喺隔離嘅媽媽「今晚食咩餸」。", practicePhrase: "媽媽，今晚晚飯我哋食咩餸呀？", hint: "爸爸睇緊電視，用2號小小聲問媽媽就唔會遮住電視聲。" },
+      { id: 39, level: 2, place: "超級市場安靜區", icon: "🛒", question: "陪媽媽去超級市場揀生果，隔離有叔叔專心睇緊標籤，你同媽媽講「我想食蘋果」。", practicePhrase: "媽媽，我想食嗰邊紅卜卜嘅蘋果。", hint: "喺超級市場用2號小小聲同媽媽商量，斯文又有禮貌。" },
+      { id: 40, level: 2, place: "手工堂座位", icon: "✂️", question: "手工堂兩個人一齊整紙飛機，你同拍檔商量「我哋摺紅色定藍色紙好」。", practicePhrase: "我哋用紅色紙定藍色紙摺飛機好呀？", hint: "兩個人近距離合作，用2號小小聲傾計最舒服。" },
+
+      // ---------------- 3號聲：正常（一般對話） 20題 ----------------
+      { id: 41, level: 3, place: "課室上堂", icon: "🙋", question: "上中文堂老師問問題，你舉手之後企起身，向全班同老師講出答案。", practicePhrase: "老師，呢個詞語嘅意思係互相幫助。", hint: "上堂答問題要俾老師同全班同學都聽得清楚，要用3號正常聲！" },
+      { id: 42, level: 3, place: "屋企飯檯", icon: "🍚", question: "夜晚一家人坐喺飯檯食晚飯，你同爸爸媽媽分享今日喺學校發生嘅開心事。", practicePhrase: "爸爸媽媽，我今日默書拎到一百分呀！", hint: "同屋企人面對面食飯傾計，用最自然舒服嘅3號正常聲。" },
+      { id: 43, level: 3, place: "便利店收銀處", icon: "🏪", question: "去便利店買一支鮮奶，行去收銀處同店員姐姐講「唔該，我要買呢支奶」。", practicePhrase: "姐姐唔該，我想買呢支鮮奶，用八達通俾錢。", hint: "同店員面對面溝通，用清晰有禮貌嘅3號正常聲。" },
+      { id: 44, level: 3, place: "學校大門口", icon: "👋", question: "朝早返到學校門口，見到校工叔叔同老師，你停低腳步講「早晨」。", practicePhrase: "老師早晨！校工叔叔早晨！", hint: "同長輩打招呼要大方清晰，用3號正常聲講早晨！" },
+      { id: 45, level: 3, place: "小息課室", icon: "🥪", question: "小息時喺課室食茶點，你同坐喺前面嘅好朋友面對面傾計講笑話。", practicePhrase: "我今日帶咗芝士三文治返學食呀。", hint: "面對面自然聊天，3號正常聲係人耳聽起嚟最舒服嘅音量。" },
+      { id: 46, level: 3, place: "快餐店櫃檯", icon: "🍔", question: "去快餐店櫃檯買午餐，你望住收銀員講「唔該要一個魚柳包餐，飲熱朱古力」。", practicePhrase: "唔該要一個魚柳包餐，飲熱朱古力。", hint: "點餐時要講得清楚明白，用3號正常聲就最啱。" },
+      { id: 47, level: 3, place: "商場詢問處", icon: "🗺️", question: "喺商場唔識路去洗手間，你行去詢問處有禮貌咁問職員「請問洗手間喺邊度」。", practicePhrase: "姐姐唔該，請問洗手間喺邊個方向呀？", hint: "向職員問路要清晰表達，用3號正常聲說話。" },
+      { id: 48, level: 3, place: "醫生診症室", icon: "👨‍⚕️", question: "入到醫生房，醫生問你「邊度唔舒服呀」，你回答「我今日有啲喉嚨痛同流鼻水」。", practicePhrase: "醫生，我今日有啲喉嚨痛同流鼻水。", hint: "同醫生講清楚自己嘅情況，用3號正常聲就聽得好清楚。" },
+      { id: 49, level: 3, place: "課室迎新", icon: "🤝", question: "新學期班度嚟咗一位新同學，你行埋去自我介紹「你好呀，我叫小明，好開心認識你」。", practicePhrase: "你好呀，我叫小明，好開心認識你！", hint: "自我介紹要大方友善，用3號正常聲最受歡迎。" },
+      { id: 50, level: 3, place: "圖書館櫃檯", icon: "🏫", question: "喺學校圖書館櫃檯，你遞張學生證俾圖書管理員老師講「老師，我想借呢兩本書」。", practicePhrase: "老師唔該，我想借呢兩本圖書。", hint: "喺櫃檯辦理借書手續，用3號正常聲同老師講。" },
+      { id: 51, level: 3, place: "屋企睡房講電話", icon: "📱", question: "喺屋企安靜嘅房入面，你打電話俾嫲嫲問候佢「嫲嫲，你今日身體好唔好呀」。", practicePhrase: "嫲嫲你好呀，你今日身體好唔好呀？", hint: "室內講電話唔使大叫，用3號正常聲嫲嫲已經聽得好清楚。" },
+      { id: 52, level: 3, place: "老師檯前", icon: "📚", question: "朝早返到課室，你行去老師檯面交功課，同班主任講「老師，我交齊功課啦」。", practicePhrase: "老師早晨，我今日交齊所有功課啦。", hint: "同老師說話要有禮貌、聲線清晰，用3號正常聲。" },
+      { id: 53, level: 3, place: "數學堂", icon: "🔢", question: "上數學堂，老師請你企起身讀出黑板上面嘅乘數表。", practicePhrase: "二一得二，二二得四，二三得六。", hint: "朗讀課文或乘數表，要用清晰洪亮嘅3號正常聲。" },
+      { id: 54, level: 3, place: "文具舖", icon: "🖍️", question: "去文具舖買水彩筆，你問老闆「請問藍色嘅水彩筆擺喺邊個架呀」。", practicePhrase: "老闆唔該，請問水彩筆擺喺邊個架呀？", hint: "喺文具舖問店員，用3號正常聲傾計就啱啱好。" },
+      { id: 55, level: 3, place: "放學課室", icon: "🎒", question: "放學鐘聲響起，全班企起身向老師敬禮講「老師再見，各位同學再見」。", practicePhrase: "老師再見！各位同學再見！", hint: "放學同老師同學道別，用精神爽利嘅3號正常聲。" },
+      { id: 56, level: 3, place: "屋企客廳", icon: "🎲", question: "星期日喺屋企客廳同哥哥玩飛行棋，你擲完骰仔講「我行六步，到你啦」。", practicePhrase: "我擲到六點，行六步，到你啦哥哥。", hint: "喺屋企玩桌上遊戲，用愉快嘅3號正常聲傾計。" },
+      { id: 57, level: 3, place: "校務處櫃檯", icon: "🧢", question: "你唔見咗頂校帽，行去校務處問職員姐姐「唔該，請問有冇人執到一頂藍色校帽」。", practicePhrase: "姐姐唔該，請問有冇人執到一頂藍色校帽？", hint: "去校務處查詢要講得清晰，用3號正常聲。" },
+      { id: 58, level: 3, place: "牙醫診所", icon: "🪥", question: "坐喺牙醫椅上面，牙醫叔叔問你「張開個口痛唔痛呀」，你回答「唔痛，好舒服」。", practicePhrase: "牙醫叔叔，一啲都唔痛，好舒服呀。", hint: "面對面同牙醫叔叔傾計，用3號正常聲。" },
+      { id: 59, level: 3, place: "港鐵客務中心", icon: "💳", question: "喺港鐵客務中心櫃檯，你遞張八達通同五十蚊俾職員講「唔該增值五十蚊」。", practicePhrase: "唔該，幫我呢張八達通增值五十蚊。", hint: "透過客務中心對講機同職員講嘢，用清晰嘅3號正常聲。" },
+      { id: 60, level: 3, place: "屋企書檯", icon: "💻", question: "用平板電腦同住喺外國嘅表姐視訊傾計，你揮手講「表姐你好呀，我好掛住你」。", practicePhrase: "表姐你好呀，我好掛住你呀！", hint: "對住平板電腦傾計，用自然嘅3號正常聲就夠清楚。" },
+
+      // ---------------- 4號聲：大聲（提高音量） 20題 ----------------
+      { id: 61, level: 4, place: "學校早會禮堂台", icon: "🎙️", question: "早會時間你企喺禮堂台上做小司儀，冇用咪高峰，要向全校同學宣佈比賽結果。", practicePhrase: "各位老師、各位同學，依家宣佈比賽結果！", hint: "全校同學坐得好遠，要提高音量用4號大聲講，大家先聽得到！" },
+      { id: 62, level: 4, place: "屋企客廳叫廚房", icon: "🚪", question: "媽媽喺廚房開住抽油煙機煮飯，你喺客廳想問媽媽「今晚幾點開飯呀」。", practicePhrase: "媽媽！今晚幾點鐘開飯呀？", hint: "隔住一間房又有抽油煙機聲，要拉高嗓門用4號大聲叫媽媽。" },
+      { id: 63, level: 4, place: "熱鬧茶餐廳", icon: "🍜", question: "星期日中午去好多人、好吵雜嘅茶餐廳飲茶，你想同坐對面嘅爸爸講「我想食蝦餃」。", practicePhrase: "爸爸！我想食一籠蝦餃同燒賣！", hint: "茶餐廳周圍好嘈，要提高音量用4號大聲講，爸爸先聽得清楚。" },
+      { id: 64, level: 4, place: "學校操場點名", icon: "🏃", question: "喺操場上體育堂，老師企喺隊伍最前面點名，叫到你個名，你要大聲答「到！」。", practicePhrase: "老師，陳大文喺度，到！", hint: "操場地方空曠，答「到」要精神爽利，用4號大聲！" },
+      { id: 65, level: 4, place: "街市菜檔", icon: "🥬", question: "陪媽媽去好熱鬧吵雜嘅街市買菜，賣菜阿姨企喺檔口入面，你幫媽媽講「唔該要一斤菜心」。", practicePhrase: "阿姨唔該！我要買一斤新鮮菜心！", hint: "街市環境好嘈，要刻意提高音量用4號大聲講嘢。" },
+      { id: 66, level: 4, place: "學校大操場", icon: "⚽", question: "小息時你喺操場呢邊，見到好朋友喺操場另一邊，你想叫佢「過嚟一齊踢波呀」。", practicePhrase: "喂！過嚟呢邊一齊踢波呀！", hint: "兩個人距離好遠，要用4號大聲叫對方先聽得到。" },
+      { id: 67, level: 4, place: "課室黑板前", icon: "📋", question: "老師未入課室，課室入面有啲嘈，你企喺黑板前面做班長講「各位同學請安靜坐好」。", practicePhrase: "各位同學請安靜，返埋自己座位坐好！", hint: "要令全班同學都聽到你嘅指示，必須提高音量用4號大聲。" },
+      { id: 68, level: 4, place: "公園大草地", icon: "🌳", question: "喺公園草地玩捉迷藏，你數完十聲，大聲向周圍宣佈「我數完啦，我嚟捉人啦」。", practicePhrase: "一二三四五六七八九十，我數完啦，我嚟捉人啦！", hint: "公園地方大，要提高音量用4號大聲宣佈，躲埋嘅朋友先聽到。" },
+      { id: 69, level: 4, place: "大酒樓婚宴", icon: "🫖", question: "去大酒樓參加表哥婚宴，現場播緊音樂好熱鬧，你同坐隔離位嘅婆婆講「婆婆飲茶」。", practicePhrase: "婆婆！呢杯熱茶斟好啦，請飲茶！", hint: "酒樓環境熱鬧吵雜，對住婆婆說話要提高音量用4號大聲。" },
+      { id: 70, level: 4, place: "課室朗誦比賽", icon: "🏆", question: "參加班際詩歌朗誦比賽，你企喺課室前面，有感情咁朗誦首詩俾評判老師聽。", practicePhrase: "床前明月光，疑是地上霜！", hint: "朗誦比賽需要聲音宏亮清晰，用4號大聲表現最有自信！" },
+      { id: 71, level: 4, place: "浴室門口", icon: "🚿", question: "你喺浴室沖完涼，發現唔記得攞毛巾，隔住道門叫客廳嘅媽媽「媽媽，唔該幫我攞條毛巾」。", practicePhrase: "媽媽！唔該幫我攞條乾淨毛巾過嚟！", hint: "隔住浴室門又有水聲，要用4號大聲叫媽媽先聽得到。" },
+      { id: 72, level: 4, place: "主題樂園巡遊", icon: "🎢", question: "去主題樂園玩，隔離播緊好大聲嘅巡遊音樂，你同爸爸講「我想去玩旋轉木馬」。", practicePhrase: "爸爸！我想去嗰邊玩旋轉木馬！", hint: "巡遊音樂好大聲，要提高音量用4號大聲講爸爸先聽到。" },
+      { id: 73, level: 4, place: "樓下花園", icon: "🏢", question: "你企喺屋企樓下花園，抬頭望住二樓露台嘅哥哥講「哥哥，媽媽叫你落嚟食飯」。", practicePhrase: "哥哥！媽媽叫你快啲落嚟食飯呀！", hint: "由樓下叫二樓嘅人距離遠，要用4號大聲提高嗓門。" },
+      { id: 74, level: 4, place: "雨天街上", icon: "☔", question: "落緊好大雨，雨點打落雨傘好大聲，你同隔離一齊擔遮嘅同學講「前面有水氹小心行」。", practicePhrase: "落大雨好嘈呀，前面有水氹小心行！", hint: "落大雨聲好嘈，要提高音量用4號大聲提醒同學。" },
+      { id: 75, level: 4, place: "操場體育課", icon: "🤸", question: "體育老師叫你出嚟帶領全班同學一齊數拍子做熱身運動「一、二、三、四…」。", practicePhrase: "一、二、三、四！五、六、七、八！", hint: "做領隊數拍子要俾全班同學聽到，要用4號大聲！" },
+      { id: 76, level: 4, place: "室內游泳池邊", icon: "🏊", question: "喺室內游泳池邊上泳班，池水聲同回音好大，你同游水教練講「教練，我學識換氣啦」。", practicePhrase: "教練！我啱啱學識喺水入面換氣啦！", hint: "游泳池環境好嘈雜，要提高音量用4號大聲同教練講。" },
+      { id: 77, level: 4, place: "課室小組匯報", icon: "📊", question: "常識堂小組匯報，你企喺黑板前面向全班同學介紹你哋整嘅海報內容。", practicePhrase: "大家好！我哋呢組今日介紹嘅係節約用水！", hint: "做報告要確保坐喺課室最後排嘅同學都聽到，要用4號大聲。" },
+      { id: 78, level: 4, place: "大風海濱長廊", icon: "💨", question: "喺海邊散步，海風吹得好大聲，你同媽媽講「啲海浪好大呀，我哋行入啲啦」。", practicePhrase: "媽媽！今日海風好大呀，我哋行入啲啦！", hint: "海風聲好大，要拉高嗓門用4號大聲媽媽先聽得清楚。" },
+      { id: 79, level: 4, place: "睡房吹頭", icon: "🌬️", question: "姐姐喺房入面開住風筒吹頭髮，你行入房同佢講「姐姐，有你嘅電話呀」。", practicePhrase: "姐姐！客廳有你嘅電話搵你呀！", hint: "風筒聲好大，要提高音量用4號大聲講姐姐先聽到。" },
+      { id: 80, level: 4, place: "遊戲機中心", icon: "🕹️", question: "去熱鬧嘅遊戲機中心玩夾公仔，周圍機聲好響，你同表弟講「我哋去嗰邊玩籃球機」。", practicePhrase: "表弟！我哋一齊去嗰邊玩投籃機啦！", hint: "遊戲機中心音響好嘈，要用4號大聲先溝通到。" },
+
+      // ---------------- 5號聲：喊叫（大吼、尖叫） 20題 ----------------
+      { id: 81, level: 5, place: "運動會看台", icon: "🏅", question: "學校陸運會決賽，你班嘅同學跑緊最後一百米衝線，你喺看台邊為佢吶喊「加油呀！快啲衝呀！」。", practicePhrase: "加油呀！快啲衝過終點呀！加油！", hint: "喺運動場看台為運動員吶喊打氣，要用最有力量嘅5號喊叫聲！" },
+      { id: 82, level: 5, place: "馬路斑馬線", icon: "🚗", question: "過馬路時，你見到前面同學冇睇車行出馬路，有架車駛緊過嚟，你即刻大叫「小心有車！停低呀！」。", practicePhrase: "小心有車呀！快啲停低唔好行！", hint: "危急關頭要即刻制止危險，一定要用最大聲嘅5號喊叫聲救人！" },
+      { id: 83, level: 5, place: "走廊火警現場", icon: "🔥", question: "行過走廊見到垃圾桶著火冒出濃煙，你即刻跑去大叫「火燭呀！快啲搵老師救火呀！」。", practicePhrase: "火燭呀！走廊著火呀！快啲搵老師幫手！", hint: "發生火警係超級緊急情況，要用5號喊叫聲通知所有人逃生同求救！" },
+      { id: 84, level: 5, place: "操場急救現場", icon: "🩹", question: "小息時見到有同學喺操場跌倒流好多血，起唔到身，你即刻向遠處嘅老師大叫「老師！呢度有人受傷呀！」。", practicePhrase: "老師！快啲過嚟呀，呢度有同學跌親受傷！", hint: "有人受傷需要即刻求救，要用5號喊叫聲引起老師注意。" },
+      { id: 85, level: 5, place: "擠迫商場走失", icon: "🆘", question: "喺好多人嘅商場唔小心同爸爸媽媽失散咗，又有陌生人想拖你走，你即刻大叫「救命呀！我唔識佢㗎！」。", practicePhrase: "救命呀！我唔識佢㗎！快啲幫我搵爸爸媽媽！", hint: "遇到壞人或危險時，要用盡全力用5號喊叫聲大叫救命吸引途人幫手！" },
+      { id: 86, level: 5, place: "足球場觀眾席", icon: "🥅", question: "校際足球比賽最後一分鐘，我方射入致勝一球，全場同學一齊興奮大叫「好波！贏咗啦！」。", practicePhrase: "好波呀！入波啦！我哋贏咗啦！", hint: "大型戶外運動賽事歡呼吶喊，可以用5號喊叫聲盡情加油！" },
+      { id: 87, level: 5, place: "大廈行人路", icon: "⚠️", question: "行過大廈下面，你抬頭見到樓上有個花盆搖搖欲墜跌緊落嚟，你向前面嘅婆婆大叫「婆婆快啲行開呀！」。", practicePhrase: "婆婆小心呀！上面有嘢跌落嚟，快啲閃開！", hint: "高空墜物好危險，千鈞一髮要用5號喊叫聲大聲提醒婆婆避開！" },
+      { id: 88, level: 5, place: "游泳池深水區", icon: "🏊‍♂️", question: "喺游泳池見到有個小朋友喺深水區飲水掙扎，你即刻向救生員大叫「救生員！有人浸親呀！」。", practicePhrase: "救生員！快啲救人呀，呢度有人浸親！", hint: "有人遇溺分秒必爭，必須用5號喊叫聲即刻通知救生員！" },
+      { id: 89, level: 5, place: "被困升降機", icon: "🛗", question: "升降機突然停電困住咗，對講機又壞咗，你聽到出面有人行過，即刻拍門大叫「出面有冇人呀！我困喺𨋢入面！」。", practicePhrase: "出面有冇人呀！救命呀，我困喺升降機入面！", hint: "被困時要俾門外嘅人聽到求救，要用5號喊叫聲大聲呼救。" },
+      { id: 90, level: 5, place: "拔河比賽場邊", icon: "🪢", question: "學校旅行舉行班際拔河比賽，你喺場邊用力揮手為同學大叫「一二！拉呀！頂住呀！」。", practicePhrase: "一二、拉呀！一二、頂住呀！加油！", hint: "拔河比賽需要全場吶喊助威，用5號喊叫聲最能激勵士氣！" },
+      { id: 91, level: 5, place: "單車徑旁", icon: "🚲", question: "喺單車徑隔離行緊，有架單車失控衝向你細佬，你即刻大叫「細佬快啲閃開呀！」。", practicePhrase: "細佬小心單車！快啲閃開過嚟呢邊！", hint: "緊急避險情況，要用5號喊叫聲大聲提醒細佬！" },
+      { id: 92, level: 5, place: "郊野公園山徑", icon: "⛰️", question: "跟學校去郊野公園行山，唔小心行錯路同大隊分開咗，你聽到遠處有老師哨子聲，即刻大叫「老師！我喺呢度呀！」。", practicePhrase: "老師！我喺呢度呀！快啲嚟接我！", hint: "喺山林間要令遠處嘅搜救老師聽到位置，要用5號喊叫聲。" },
+      { id: 93, level: 5, place: "運動場接力區", icon: "🏃‍♀️", question: "陸運會四乘一百米接力賽，你企喺交棒區等隊友跑過嚟，大聲向佢喊「快啲！遞棒過嚟！」。", practicePhrase: "快啲跑過嚟！遞支接力棒俾我！衝呀！", hint: "運動場上全場吵雜，交棒時要用5號喊叫聲先傳達到訊息。" },
+      { id: 94, level: 5, place: "屋企廚房門口", icon: "🚒", question: "喺屋企聞到好大陣燶味，發現廚房個煲著咗火，你即刻衝出客廳大叫「爸爸媽媽！廚房著火呀！」。", practicePhrase: "爸爸媽媽快啲嚟呀！廚房著火冒煙呀！", hint: "廚房著火好危險，要用5號喊叫聲即刻通知大人處理！" },
+      { id: 95, level: 5, place: "公園緊急現場", icon: "🚑", question: "喺公園見到有位伯伯突然暈倒喺地上叫唔醒，你即刻向附近嘅保安員大叫「叔叔快啲嚟幫手！有伯伯暈咗呀！」。", practicePhrase: "保安叔叔快啲嚟幫手！呢度有伯伯暈咗呀！", hint: "見到有人暈倒需要急救，要用5號喊叫聲大聲搵大人幫手。" },
+      { id: 96, level: 5, place: "操場籃球場邊", icon: "🏀", question: "喺操場行過，有個籃球好大力飛向前面同學個頭，你即刻大叫「小心個波呀！低頭！」。", practicePhrase: "小心個籃球飛過嚟呀！快啲低頭避開！", hint: "為咗避免同學俾波擊中受傷，要用5號喊叫聲大聲警告！" },
+      { id: 97, level: 5, place: "水運會觀眾席", icon: "🏊‍♀️", question: "學校水運會，你班代表游緊自由式最後衝刺，你喺觀眾席大叫「加油！就快到終點啦！」。", practicePhrase: "游快啲呀！就快掂到終點啦！加油呀！", hint: "水運會場館水聲同歡呼聲好大，要用5號喊叫聲打氣！" },
+      { id: 98, level: 5, place: "課室防災演習", icon: "📢", question: "學校進行緊急防災演習，模擬有危險發生，你見到同學仲未離開課室，大聲喊「快啲跟我一齊落操場集合呀！」。", practicePhrase: "緊急疏散呀！快啲跟我一齊落操場集合！", hint: "緊急疏散時要聲線宏亮有迫切感，用5號喊叫聲。" },
+      { id: 99, level: 5, place: "公園馬路邊", icon: "🐕", question: "帶住屋企隻小狗喺公園散步，狗繩鬆咗，小狗衝向馬路邊，你即刻大叫「停低呀！返嚟呀！」。", practicePhrase: "旺財停低呀！唔好衝出馬路！快啲返嚟！", hint: "要即刻叫停衝向馬路嘅小狗，必須用5號喊叫聲！" },
+      { id: 100, level: 5, place: "儲物室門內", icon: "🔒", question: "你唔小心俾人反鎖咗喺學校儲物室入面，出面走廊有工友姐姐行過，你即刻拍門大叫「姐姐！開門呀！我喺入面呀！」。", practicePhrase: "工友姐姐！幫手開門呀！我反鎖咗喺入面呀！", hint: "被反鎖喺房入面，要用5號喊叫聲拍門呼救先會有人聽到。" }
+    ];
+
+    /**
+     * ============================================================================
+     * 三、全域狀態變數 (Game, PCM WAV Recorder, Playback Gain Boost & Monitor)
+     * ============================================================================
+     */
+    let currentTab = 'game';
+    let speechRate = 0.8; // 預設 0.8x 慢速清晰語速
+    let isVoiceControlMode = true;
+
+    // 遊戲題目狀態
+    let questionDeck = [];
+    let currentIndex = 0;
+    let currentQuestion = null;
+    let attemptsLeft = 3;
+    let starsEarned = 0;
+    let isWrongPracticeMode = false;
+    let wrongQuestionsList = [];
+    let isStep2Active = false;
+    let isStep2Completed = false;
+    let isQuestionLocked = false;
+
+    // 語音合成狀態 (Web Speech API)
+    let cantoneseVoice = null;
+    let demoBadgeTimer = null;
+
+    // 共用 Web Audio API 引擎 (iOS Safari / Chrome 通用)
+    let sharedAudioCtx = null;
+    let micStream = null;
+    let micSourceNode = null;
+    let analyserNode = null;
+    let pcmCaptureNode = null;
+    let liveMonitorGainNode = null;
+    let selectedMicDeviceId = '';
+
+    let isMicActive = false;
+    let isLiveMonitorOn = false;
+    let micGainOffset = 0;
+    let simulatedDb = null;
+    let currentDb = 15;
+
+    // 「保持 3 秒」計時器狀態
+    let holdProgressSeconds = 0;
+    let lastFrameTime = performance.now();
+    let isManualHoldActive = false;
+
+    // 跨平台 PCM WAV 錄音緩衝區與回聽放大狀態
+    let activePcmRecorderTarget = null; // 'step2' | 'studio' | null
+    let pcmSampleChunks = [];
+    let pcmSampleRate = 44100;
+
+    let playbackGainMultiplier = 2.5; // 預設 250%
+    let isAutoNormalizeEnabled = true;
+
+    // Step 2 錄音結果物件: { audioBuffer, wavUrl, peakAmplitude, durationSec }
+    let step2RecordingData = null;
+
+    // Studio 錄音結果物件: { audioBuffer, wavUrl, peakAmplitude, durationSec }
+    let studioRecordingData = null;
+    let isStudioRecording = false;
+    let studioCountdown = 10;
+    let studioCountdownInterval = null;
+    let studioDbSamples = [];
+
+    // 正在播放中的 AudioBufferSourceNode 與視覺動畫狀態
+    let currentPlaybackSource = null;
+    let currentPlaybackContextType = null; // 'step2' | 'studio'
+    let currentPlaybackStartTime = 0;
+    let currentPlaybackDuration = 0;
+    let currentPlaybackBuffer = null;
+
+    /**
+     * ============================================================================
+     * 四、初始化與粵語語音設定
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initVoices();
+      loadWrongQuestionsFromStorage();
+      initWaveBars();
+      initPlaybackVisualBars();
+      renderGuideCards();
+      startNewGameSession(false);
+      requestAnimationFrame(mainAnimationLoop);
+    });
+
+    function getOrCreateAudioContext() {
+      if (!sharedAudioCtx) {
+        const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+        sharedAudioCtx = new AudioCtxClass();
+      }
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function initVoices() {
+      const loadVoiceList = () => {
+        const voices = window.speechSynthesis.getVoices();
+        cantoneseVoice =
+          voices.find(v => v.lang.toLowerCase() === 'zh-hk') ||
+          voices.find(v => v.lang.toLowerCase().includes('hk')) ||
+          voices.find(v => v.name.includes('Cantonese') || v.name.includes('粵語') || v.name.includes('Sin-Ji') || v.name.includes('HiuGaai') || v.name.includes('HiuMaan')) ||
+          voices.find(v => v.lang.toLowerCase().startsWith('zh'));
+      };
+      loadVoiceList();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = loadVoiceList;
+      }
+    }
+
+    function speakCantonese(text, interrupt = true) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        if (interrupt) {
+          window.speechSynthesis.cancel();
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        if (cantoneseVoice) utterance.voice = cantoneseVoice;
+        utterance.lang = 'zh-HK';
+        utterance.rate = speechRate;
+        utterance.pitch = 1.05;
+        utterance.volume = 0.85;
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        console.warn("語音播放失敗:", e);
+      }
+    }
+
+    // 測試喇叭聲音按鈕 (確認平板/電腦喇叭有聲並解鎖 iOS AudioContext)
+    function playSpeakerTestTone() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      stopAllAudioPlayback();
+      const ctx = getOrCreateAudioContext();
+      const now = ctx.currentTime;
+
+      const freqs = [523.25, 659.25, 783.99];
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + idx * 0.14);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+        gain.gain.linearRampToValueAtTime(0.35, now + idx * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.26);
+      });
+
+      showToast("🔊 喇叭測試音已響起！如果你聽到「噹噹噹」，代表喇叭正常！", "success");
+    }
+
+    /**
+     * ============================================================================
+     * 五、跨平台 16-bit PCM WAV 錄音與高增益回聽核心引擎
+     * (完全取代 MediaRecorder，解決 iPad / Safari 靜音與細聲問題)
+     * ============================================================================
+     */
+    function startPcmCapture(targetName) {
+      if (!isMicActive || !sharedAudioCtx) return false;
+      getOrCreateAudioContext();
+      pcmSampleRate = sharedAudioCtx.sampleRate;
+      pcmSampleChunks = [];
+      activePcmRecorderTarget = targetName;
+      return true;
+    }
+
+    function stopPcmCaptureAndBuildResult() {
+      const target = activePcmRecorderTarget;
+      activePcmRecorderTarget = null;
+
+      if (!pcmSampleChunks || pcmSampleChunks.length === 0) {
+        return null;
+      }
+
+      // 合併所有 Float32Array 音訊片段
+      let totalLength = 0;
+      for (let i = 0; i < pcmSampleChunks.length; i++) {
+        totalLength += pcmSampleChunks[i].length;
+      }
+
+      const mergedSamples = new Float32Array(totalLength);
+      let offset = 0;
+      let peakAmplitude = 0;
+      for (let i = 0; i < pcmSampleChunks.length; i++) {
+        const chunk = pcmSampleChunks[i];
+        mergedSamples.set(chunk, offset);
+        for (let j = 0; j < chunk.length; j++) {
+          const absVal = Math.abs(chunk[j]);
+          if (absVal > peakAmplitude) peakAmplitude = absVal;
+        }
+        offset += chunk.length;
+      }
+
+      pcmSampleChunks = [];
+
+      // 建立 Web Audio API AudioBuffer 供高增益回聽
+      const ctx = getOrCreateAudioContext();
+      const audioBuffer = ctx.createBuffer(1, mergedSamples.length, pcmSampleRate);
+      audioBuffer.copyToChannel(mergedSamples, 0);
+
+      // 編碼標準 16-bit PCM WAV Blob (支援下載與所有裝置通用播放)
+      const wavBlob = encodeFloat32ToWavBlob(mergedSamples, pcmSampleRate);
+      const wavUrl = URL.createObjectURL(wavBlob);
+      const durationSec = mergedSamples.length / pcmSampleRate;
+
+      return {
+        target,
+        audioBuffer,
+        wavUrl,
+        peakAmplitude,
+        durationSec
+      };
+    }
+
+    // 標準 44-byte RIFF WAVE 16-bit PCM 編碼器
+    function encodeFloat32ToWavBlob(samples, sampleRate) {
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const bytesPerSample = bitsPerSample / 8;
+      const blockAlign = numChannels * bytesPerSample;
+      const byteRate = sampleRate * blockAlign;
+      const dataSize = samples.length * bytesPerSample;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeString = (pos, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(pos + i, str.charCodeAt(i));
+        }
+      };
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true); // PCM chunk size
+      view.setUint16(20, 1, true);  // Linear PCM format
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeString(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++, offset += 2) {
+        const clamped = Math.max(-1, Math.min(1, samples[i]));
+        const int16 = clamped < 0 ? clamped * 0x8000 : clamped * 0x7FFF;
+        view.setInt16(offset, int16, true);
+      }
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    /**
+     * 使用 Web Audio API AudioBufferSourceNode + GainNode 播放錄音
+     * 支援自動標準化放大細聲 + 100%~400% 手動增益滑桿，並先取消 speechSynthesis 避免被壓低音量
+     */
+    function playRecordedAudioBuffer(recordingData, contextType) {
+      if (!recordingData || !recordingData.audioBuffer) return;
+
+      // 1. 先停止粵語 TTS 朗讀，防止系統語音搶走音訊焦點或壓低音量
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      stopAllAudioPlayback();
+
+      // 2. 喚醒 AudioContext (iPad / Safari 必須)
+      const ctx = getOrCreateAudioContext();
+
+      // 3. 計算實際放大倍率 (自動標準化 + 手動增益滑桿)
+      let effectiveGain = playbackGainMultiplier; // 1.0 ~ 4.0
+      if (isAutoNormalizeEnabled && recordingData.peakAmplitude > 0.002) {
+        // 若錄到的峰值較細（例如 1號細聲 peak=0.05），自動補足至合理響度再乘以增益滑桿
+        const normalizeBoost = Math.min(4.5, 0.45 / recordingData.peakAmplitude);
+        effectiveGain = Math.max(effectiveGain, normalizeBoost * (playbackGainMultiplier / 2.0));
+        effectiveGain = Math.min(8.0, effectiveGain); // 防止過度削波爆音
+      }
+
+      const source = ctx.createBufferSource();
+      source.buffer = recordingData.audioBuffer;
+
+      const gainNode = ctx.createGain();
+      gainNode.gain.setValueAtTime(effectiveGain, ctx.currentTime);
+
+      // 加入 DynamicsCompressorNode 保護喇叭同時令細聲更清晰飽滿
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-12, ctx.currentTime);
+      compressor.knee.setValueAtTime(12, ctx.currentTime);
+      compressor.ratio.setValueAtTime(4, ctx.currentTime);
+      compressor.attack.setValueAtTime(0.003, ctx.currentTime);
+      compressor.release.setValueAtTime(0.15, ctx.currentTime);
+
+      source.connect(gainNode);
+      gainNode.connect(compressor);
+      compressor.connect(ctx.destination);
+
+      currentPlaybackSource = source;
+      currentPlaybackContextType = contextType;
+      currentPlaybackStartTime = ctx.currentTime;
+      currentPlaybackDuration = recordingData.durationSec;
+      currentPlaybackBuffer = recordingData.audioBuffer;
+
+      // 顯示視覺化回聽音波區與貓頭鷹光環
+      setOwlAuraActive(true);
+      if (contextType === 'step2') {
+        document.getElementById('step2PlaybackVisualBox').classList.remove('hidden');
+        document.getElementById('step2AppliedGainLabel').textContent = `${Math.round(effectiveGain * 100)}%`;
+      } else if (contextType === 'studio') {
+        document.getElementById('studioPlaybackVisualBox').classList.remove('hidden');
+      }
+
+      source.onended = () => {
+        if (currentPlaybackSource === source) {
+          currentPlaybackSource = null;
+          currentPlaybackContextType = null;
+          setOwlAuraActive(false);
+          if (contextType === 'step2') {
+            document.getElementById('step2PlaybackProgressBar').style.width = '100%';
+          } else if (contextType === 'studio') {
+            document.getElementById('studioPlaybackProgressBar').style.width = '100%';
+          }
+        }
+      };
+
+      source.start(0);
+    }
+
+    function stopAllAudioPlayback() {
+      if (currentPlaybackSource) {
+        try {
+          currentPlaybackSource.stop();
+        } catch (e) {}
+        currentPlaybackSource = null;
+      }
+      currentPlaybackContextType = null;
+      setOwlAuraActive(false);
+    }
+
+    function syncPlaybackGain(val) {
+      const pct = parseInt(val, 10);
+      playbackGainMultiplier = pct / 100;
+      const s1 = document.getElementById('step2GainSlider');
+      const s2 = document.getElementById('studioGainSlider');
+      if (s1) s1.value = pct;
+      if (s2) s2.value = pct;
+      const t1 = document.getElementById('step2GainText');
+      const t2 = document.getElementById('studioGainText');
+      if (t1) t1.textContent = `${pct}%`;
+      if (t2) t2.textContent = `${pct}%`;
+    }
+
+    function syncAutoNormalize(checked) {
+      isAutoNormalizeEnabled = checked;
+      const c1 = document.getElementById('chkAutoNormalizeStep2');
+      const c2 = document.getElementById('chkAutoNormalizeStudio');
+      if (c1) c1.checked = checked;
+      if (c2) c2.checked = checked;
+    }
+
+    /**
+     * ============================================================================
+     * 六、「示範聲」系統：playDemoVoice(level, customPhrase)
+     * ============================================================================
+     */
+    function playDemoVoice(level, customPhrase = null) {
+      const info = VOLUME_LEVELS[level];
+      if (!info) return;
+
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      stopAllAudioPlayback();
+
+      const badge = document.getElementById('demoPlayingBadge');
+      const badgeText = document.getElementById('demoPlayingText');
+      badgeText.textContent = `🎧 正在播放 ${level} 號（${info.name}）示範聲…`;
+      badge.classList.remove('hidden');
+      clearTimeout(demoBadgeTimer);
+
+      setOwlAnimationState('listening');
+
+      // 1. Web Audio API 階梯音量提示音
+      try {
+        const ctx = getOrCreateAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(info.beepFreq, ctx.currentTime);
+        
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(info.beepGain, ctx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.34);
+      } catch (e) {}
+
+      // 2. 粵語 TTS 朗讀示範句
+      setTimeout(() => {
+        if (!('speechSynthesis' in window)) {
+          badge.classList.add('hidden');
+          return;
+        }
+        const phraseToSpeak = customPhrase || info.demoSentence;
+        const utterance = new SpeechSynthesisUtterance(phraseToSpeak);
+        if (cantoneseVoice) utterance.voice = cantoneseVoice;
+        utterance.lang = 'zh-HK';
+        utterance.volume = info.ttsVolume;
+        utterance.rate = Math.max(0.65, Math.min(1.3, speechRate * info.ttsRateFactor));
+        utterance.pitch = info.ttsPitch;
+
+        utterance.onend = () => {
+          badge.classList.add('hidden');
+          setOwlAnimationState('idle');
+        };
+        utterance.onerror = () => {
+          badge.classList.add('hidden');
+          setOwlAnimationState('idle');
+        };
+
+        window.speechSynthesis.speak(utterance);
+
+        demoBadgeTimer = setTimeout(() => {
+          badge.classList.add('hidden');
+          setOwlAnimationState('idle');
+        }, 6500);
+      }, 360);
+    }
+
+    function playCurrentQuestionDemo() {
+      if (!currentQuestion) return;
+      playDemoVoice(currentQuestion.level, currentQuestion.practicePhrase);
+    }
+
+    function toggleSpeechRate() {
+      const btn = document.getElementById('btnSpeechRate');
+      if (speechRate === 0.8) {
+        speechRate = 1.0;
+        btn.innerHTML = '<span>🐇 正常 (1.0x)</span>';
+        showToast("已切換為正常語速 (1.0x)");
+        speakCantonese("已切換為正常語速");
+      } else {
+        speechRate = 0.8;
+        btn.innerHTML = '<span>🐢 慢速 (0.8x)</span>';
+        showToast("已切換為慢速語音 (0.8x)，聽得更清楚！");
+        speakCantonese("已切換為慢速語音");
+      }
+    }
+
+    function toggleGameMode() {
+      isVoiceControlMode = !isVoiceControlMode;
+      const btn = document.getElementById('btnGameMode');
+      if (isVoiceControlMode) {
+        btn.innerHTML = '<span>🎤 模式：聲控＋按掣</span>';
+        btn.className = 'px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-emerald-950 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition';
+        showToast("已開啟「聲控＋按掣模式」：答啱後跟示範練習並錄音回聽！");
+        speakCantonese("聲控加按掣模式");
+      } else {
+        btn.innerHTML = '<span>👆 模式：純按掣練習</span>';
+        btn.className = 'px-3.5 py-2 rounded-2xl bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-300 text-indigo-950 font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition';
+        showToast("已切換為「純按掣模式」：適合快速選答練習！");
+        speakCantonese("純按掣模式");
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const content = document.getElementById('toastContent');
+      content.textContent = msg;
+      
+      if (type === 'success') {
+        content.className = 'px-5 py-3.5 rounded-2xl shadow-xl border-4 font-black text-center text-base sm:text-lg bg-emerald-50 border-emerald-500 text-emerald-900 anim-pop';
+      } else if (type === 'warn') {
+        content.className = 'px-5 py-3.5 rounded-2xl shadow-xl border-4 font-black text-center text-base sm:text-lg bg-amber-50 border-amber-500 text-amber-900 anim-pop';
+      } else {
+        content.className = 'px-5 py-3.5 rounded-2xl shadow-xl border-4 font-black text-center text-base sm:text-lg bg-white border-sky-400 text-sky-900 anim-pop';
+      }
+
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
+    }
+
+    /**
+     * ============================================================================
+     * 七、貓頭鷹老師 SVG 狀態控制與分頁切換
+     * ============================================================================
+     */
+    function setOwlAnimationState(state) {
+      const wrapper = document.getElementById('owlMascotWrapper');
+      if (!wrapper) return;
+      wrapper.classList.remove('owl-idle', 'owl-cheer', 'owl-cheering', 'owl-listening');
+      if (state === 'cheer') {
+        wrapper.classList.add('owl-cheer', 'owl-cheering');
+      } else if (state === 'listening') {
+        wrapper.classList.add('owl-idle', 'owl-listening');
+      } else {
+        wrapper.classList.add('owl-idle');
+      }
+    }
+
+    function setOwlAuraActive(active) {
+      const wrapper = document.getElementById('owlMascotWrapper');
+      if (!wrapper) return;
+      if (active) {
+        wrapper.classList.add('owl-aura-active');
+      } else {
+        wrapper.classList.remove('owl-aura-active');
+      }
+    }
+
+    function setMascotFeedback(text, colorClasses, owlState = 'idle') {
+      const box = document.getElementById('mascotFeedbackBox');
+      const speech = document.getElementById('mascotSpeechText');
+      box.className = `mt-5 rounded-3xl p-4 border-2 flex items-center gap-4 transition-all ${colorClasses}`;
+      speech.textContent = text;
+      setOwlAnimationState(owlState);
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      stopAllAudioPlayback();
+
+      const sections = ['game', 'meter', 'guide'];
+      sections.forEach(sec => {
+        document.getElementById(`section-${sec}`).classList.add('hidden');
+        const tabBtn = document.getElementById(`tab-${sec}`);
+        tabBtn.className = 'nav-tab py-3 px-3 rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2 shadow-sm border-b-4 transition bg-white text-slate-700 border-slate-200 hover:bg-sky-50 relative';
+      });
+
+      document.getElementById(`section-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      const activeColors = {
+        game: 'bg-sky-500 text-white border-sky-700',
+        meter: 'bg-emerald-500 text-white border-emerald-700',
+        guide: 'bg-amber-500 text-white border-amber-700'
+      };
+      activeBtn.className = `nav-tab py-3 px-3 rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2 shadow-sm border-b-4 transition ${activeColors[tabName]} relative`;
+
+      if (tabName === 'meter') {
+        refreshMicDevices();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 八、Fisher-Yates 洗牌與情景闖關核心邏輯
+     * ============================================================================
+     */
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function toggleWrongModeView() {
+      if (isWrongPracticeMode) {
+        startNewGameSession(false);
+      } else {
+        if (wrongQuestionsList.length === 0) {
+          showToast("目前錯題庫係空嘅，繼續玩全部題庫啦！", "info");
+          return;
+        }
+        startNewGameSession(true);
+      }
+    }
+
+    function startNewGameSession(wrongOnly = false) {
+      isWrongPracticeMode = wrongOnly;
+      const modeBtn = document.getElementById('btnToggleWrongMode');
+      const badgeText = document.getElementById('gameModeBadgeText');
+
+      if (wrongOnly) {
+        const wrongItems = QUESTION_BANK.filter(q => wrongQuestionsList.includes(q.id));
+        if (wrongItems.length === 0) {
+          showToast("太棒啦！錯題庫已經清空晒！返去主遊戲繼續挑戰吧！", "success");
+          isWrongPracticeMode = false;
+          questionDeck = shuffleArray(QUESTION_BANK);
+          badgeText.textContent = "📚 全部題庫 (100題)";
+          modeBtn.className = "px-3.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-sm sm:text-base border-2 border-sky-300 transition flex items-center gap-1.5";
+        } else {
+          questionDeck = shuffleArray(wrongItems);
+          badgeText.textContent = `📕 錯題重練中 (${questionDeck.length}題) ・按此返主遊戲`;
+          modeBtn.className = "px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-sm sm:text-base border-2 border-amber-400 transition flex items-center gap-1.5";
+        }
+      } else {
+        questionDeck = shuffleArray(QUESTION_BANK);
+        badgeText.textContent = "📚 全部題庫 (100題)";
+        modeBtn.className = "px-3.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-black text-sm sm:text-base border-2 border-sky-300 transition flex items-center gap-1.5";
+      }
+
+      currentIndex = 0;
+      loadCurrentQuestion();
+    }
+
+    function loadCurrentQuestion() {
+      activePcmRecorderTarget = null;
+      stopAllAudioPlayback();
+      setOwlAuraActive(false);
+
+      if (currentIndex >= questionDeck.length) {
+        if (isWrongPracticeMode) {
+          showToast("🎉 恭喜你完成所有錯題重溫！自動返回主遊戲！", "success");
+          speakCantonese("恭喜你完成所有錯題重溫，你真係好叻呀！");
+          setTimeout(() => startNewGameSession(false), 2500);
+          return;
+        } else {
+          showToast("🏆 嘩！你已經挑戰晒全部100題啦！重新洗牌開始新一輪！", "success");
+          speakCantonese("嘩！你已經完成晒全部一百題啦，我哋重新洗牌再玩過！");
+          questionDeck = shuffleArray(QUESTION_BANK);
+          currentIndex = 0;
+        }
+      }
+
+      currentQuestion = questionDeck[currentIndex];
+      attemptsLeft = 3;
+      isStep2Active = false;
+      isStep2Completed = false;
+      isQuestionLocked = false;
+      holdProgressSeconds = 0;
+
+      document.getElementById('qCurrentNum').textContent = currentIndex + 1;
+      document.getElementById('qTotalNum').textContent = questionDeck.length;
+      updateHeartsUI();
+
+      document.getElementById('qCategoryTag').textContent = `📍 地點：${currentQuestion.place}`;
+      document.getElementById('qEmojiBox').textContent = currentQuestion.icon;
+      document.getElementById('qScenarioText').textContent = currentQuestion.question;
+
+      document.getElementById('step1Container').classList.remove('hidden');
+      document.getElementById('step2Container').classList.add('hidden');
+
+      setMascotFeedback("細心睇下圖片同聽下題目，揀一個啱嘅聲音號碼啦！", "bg-emerald-50 border-emerald-300", "idle");
+
+      speakCurrentQuestion();
+    }
+
+    function speakCurrentQuestion() {
+      if (!currentQuestion) return;
+      const fullSpeech = `${currentQuestion.question}。請問應該用幾多號聲音說話呢？`;
+      speakCantonese(fullSpeech);
+    }
+
+    function updateHeartsUI() {
+      const container = document.getElementById('heartsContainer');
+      let html = '';
+      for (let i = 0; i < 3; i++) {
+        html += i < attemptsLeft ? '<span>❤️</span>' : '<span class="opacity-25 grayscale">🤍</span>';
+      }
+      container.innerHTML = html;
+    }
+
+    function handleAnswerSelect(selectedLevel) {
+      if (isQuestionLocked || isStep2Active || !currentQuestion) return;
+
+      const correctLevel = currentQuestion.level;
+      const correctInfo = VOLUME_LEVELS[correctLevel];
+
+      if (selectedLevel === correctLevel) {
+        playToneEffect('correct');
+        
+        if (isVoiceControlMode) {
+          isStep2Active = true;
+          isStep2Completed = false;
+          holdProgressSeconds = 0;
+          setupStep2Challenge(correctInfo);
+        } else {
+          starsEarned++;
+          document.getElementById('starCount').textContent = starsEarned;
+          if (wrongQuestionsList.includes(currentQuestion.id)) {
+            removeQuestionFromWrongBank(currentQuestion.id);
+          }
+          playToneEffect('win');
+          triggerConfetti();
+          isQuestionLocked = true;
+          setMascotFeedback(`🎉 答啱啦！「${correctLevel}號聲：${correctInfo.name}」！獎勵你一粒星星 ⭐！`, "bg-amber-100 border-amber-400", "cheer");
+          speakCantonese("好叻呀！答啱啦！獎勵你一粒星星！");
+          setTimeout(() => {
+            currentIndex++;
+            loadCurrentQuestion();
+          }, 2600);
+        }
+      } else {
+        attemptsLeft--;
+        updateHeartsUI();
+        playToneEffect('wrong');
+
+        if (attemptsLeft > 0) {
+          const directionHint = selectedLevel > correctLevel
+            ? `你揀咗 ${selectedLevel}號（${VOLUME_LEVELS[selectedLevel].name}），有啲太大聲喎！再細聲啲啦！`
+            : `你揀咗 ${selectedLevel}號（${VOLUME_LEVELS[selectedLevel].name}），有啲太細聲喎！再大聲少少啦！`;
+          
+          const fullHint = `唔緊要，再諗下！${directionHint} 提示：${currentQuestion.hint}`;
+          setMascotFeedback(fullHint, "bg-amber-50 border-amber-400", "listening");
+          speakCantonese(`唔緊要，再諗下喎！${currentQuestion.hint}`);
+        } else {
+          isQuestionLocked = true;
+          addQuestionToWrongBank(currentQuestion.id);
+
+          const answerReveal = `沒關係，我哋一齊學！正確答案係「${correctLevel}號聲：${correctInfo.name}」。${currentQuestion.hint}`;
+          setMascotFeedback(`📕 已加入錯題庫！${answerReveal}`, "bg-rose-50 border-rose-400", "idle");
+          speakCantonese(answerReveal);
+
+          setTimeout(() => {
+            currentIndex++;
+            loadCurrentQuestion();
+          }, 4200);
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 九、闖關第二步：「保持 3 秒」發聲練習 + 跨平台 PCM WAV 錄音回聽
+     * ============================================================================
+     */
+    async function setupStep2Challenge(targetInfo) {
+      document.getElementById('step1Container').classList.add('hidden');
+      document.getElementById('step2Container').classList.remove('hidden');
+      document.getElementById('step2PracticeActiveBox').classList.remove('hidden');
+      document.getElementById('step2SuccessReviewBox').classList.add('hidden');
+      document.getElementById('step2PlaybackVisualBox').classList.add('hidden');
+      document.getElementById('step2SilentWarningCard').classList.add('hidden');
+
+      document.getElementById('step2TargetTitle').textContent = `請用「${targetInfo.level}號聲：${targetInfo.name}」講出練習句，並保持 3 秒！`;
+      document.getElementById('step2TargetRange').textContent = `目標音量範圍：${targetInfo.dbText}`;
+      document.getElementById('step2PracticePhrase').textContent = `「${currentQuestion.practicePhrase}」`;
+
+      for (let i = 1; i <= 5; i++) {
+        const z = document.getElementById(`zoneBar${i}`);
+        if (i === targetInfo.level) {
+          z.className = 'w-1/5 h-full border-r border-emerald-500 bg-emerald-200 flex items-center justify-center text-xs sm:text-sm font-black text-emerald-950 anim-glow';
+        } else {
+          z.className = 'w-1/5 h-full border-r border-slate-300 bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-400';
+        }
+      }
+
+      setMascotFeedback(`答啱係「${targetInfo.level}號聲：${targetInfo.name}」！可以先按「🎧 聽下老師示範聲」，然後試下講 3 秒！`, "bg-emerald-100 border-emerald-400", "listening");
+      speakCantonese(`好叻呀！答啱係${targetInfo.level}號聲，${targetInfo.name}！依家請你用${targetInfo.name}講出練習句，保持三秒！`);
+
+      await startStep2Recording();
+    }
+
+    async function startStep2Recording() {
+      activePcmRecorderTarget = null;
+      if (step2RecordingData && step2RecordingData.wavUrl) {
+        URL.revokeObjectURL(step2RecordingData.wavUrl);
+      }
+      step2RecordingData = null;
+
+      if (!isMicActive && simulatedDb === null) {
+        await startMicrophone();
+      }
+
+      const recIndicator = document.getElementById('step2RecIndicator');
+      if (isMicActive) {
+        startPcmCapture('step2');
+        setOwlAuraActive(true);
+        recIndicator.innerHTML = `<span class="w-3 h-3 rounded-full bg-rose-500 animate-ping"></span> 正在高清錄音中 (WAV)，請講出練習句…`;
+      } else {
+        setOwlAuraActive(false);
+        recIndicator.textContent = "👆 未偵測到咪高峰，可使用右側「按住模擬保持 3 秒」掣！";
+      }
+    }
+
+    function restartStep2Recording() {
+      holdProgressSeconds = 0;
+      startStep2Recording();
+      showToast("🔄 已重新開始高清錄音，請講出練習句！", "info");
+    }
+
+    function finishStep2HoldSuccess(targetInfo) {
+      if (isStep2Completed) return;
+      isStep2Completed = true;
+      isManualHoldActive = false;
+      setOwlAuraActive(false);
+
+      // 停止 PCM WAV 擷取並建立高增益 AudioBuffer
+      step2RecordingData = stopPcmCaptureAndBuildResult();
+
+      starsEarned++;
+      document.getElementById('starCount').textContent = starsEarned;
+
+      if (wrongQuestionsList.includes(currentQuestion.id)) {
+        removeQuestionFromWrongBank(currentQuestion.id);
+      }
+
+      playToneEffect('win');
+      triggerConfetti();
+
+      // 切換顯示錄音回聽面板
+      document.getElementById('step2PracticeActiveBox').classList.add('hidden');
+      document.getElementById('step2SuccessReviewBox').classList.remove('hidden');
+
+      // 無聲偵測檢查 (若 peakAmplitude 極低 < 0.005，顯示友善排錯提示卡)
+      const silentWarnCard = document.getElementById('step2SilentWarningCard');
+      if (isMicActive && (!step2RecordingData || step2RecordingData.peakAmplitude < 0.005)) {
+        silentWarnCard.classList.remove('hidden');
+      } else {
+        silentWarnCard.classList.add('hidden');
+      }
+
+      setMascotFeedback(`🎉 好叻呀！保持咗 3 秒「${targetInfo.name}」！快啲按「▶️ 聽返自己把聲」聽下有幾清楚！`, "bg-amber-100 border-amber-400", "cheer");
+      speakCantonese("好叻呀！啱啱好保持咗三秒！你可以按聽返自己把聲！");
+    }
+
+    function playStep2Recording() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      stopAllAudioPlayback();
+
+      if (!step2RecordingData || !step2RecordingData.audioBuffer) {
+        showToast("目前未有錄音檔（可能使用模擬按鈕或未開啟咪高峰），可以按「聽老師示範聲對比」呀！", "warn");
+        speakCantonese("未搵到錄音檔呀，你可以聽下老師示範聲對比！");
+        return;
+      }
+
+      playRecordedAudioBuffer(step2RecordingData, 'step2');
+    }
+
+    function retryStep2Practice() {
+      stopAllAudioPlayback();
+      isStep2Completed = false;
+      holdProgressSeconds = 0;
+      document.getElementById('step2SuccessReviewBox').classList.add('hidden');
+      document.getElementById('step2PracticeActiveBox').classList.remove('hidden');
+      document.getElementById('step2PlaybackVisualBox').classList.add('hidden');
+      startStep2Recording();
+      showToast("🔄 再練習一次，加油！", "info");
+    }
+
+    function goToNextQuestion() {
+      stopAllAudioPlayback();
+      currentIndex++;
+      loadCurrentQuestion();
+    }
+
+    /**
+     * ============================================================================
+     * 十、聲量測試與錄音室：獨立「🎙️ 錄音回聽小天地」 + 「🎧 即時耳返監聽」
+     * ============================================================================
+     */
+    async function toggleLiveMonitor() {
+      if (isLiveMonitorOn) {
+        isLiveMonitorOn = false;
+        if (liveMonitorGainNode && sharedAudioCtx) {
+          liveMonitorGainNode.gain.setValueAtTime(0, sharedAudioCtx.currentTime);
+        }
+        const btn = document.getElementById('btnMonitorToggle');
+        btn.textContent = "已關閉";
+        btn.className = "px-4 py-1.5 rounded-xl bg-slate-200 text-slate-700 font-black text-sm border-2 border-slate-300 transition";
+        showToast("🎧 已關閉即時耳返監聽", "info");
+      } else {
+        if (!isMicActive) {
+          await startMicrophone();
+        }
+        if (!isMicActive) return;
+
+        isLiveMonitorOn = true;
+        getOrCreateAudioContext();
+        if (liveMonitorGainNode && sharedAudioCtx) {
+          liveMonitorGainNode.gain.setValueAtTime(1.5, sharedAudioCtx.currentTime);
+        }
+        const btn = document.getElementById('btnMonitorToggle');
+        btn.textContent = "🔊 已開啟";
+        btn.className = "px-4 py-1.5 rounded-xl bg-emerald-500 text-white font-black text-sm border-2 border-emerald-700 shadow-sm transition";
+        showToast("🎧 已開啟即時耳返監聽（建議戴耳機使用，避免喇叭回音）", "success");
+      }
+    }
+
+    async function toggleStudioRecording() {
+      if (isStudioRecording) {
+        stopStudioRecording();
+      } else {
+        await startStudioRecording();
+      }
+    }
+
+    async function startStudioRecording() {
+      stopAllAudioPlayback();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+      if (!isMicActive) {
+        await startMicrophone();
+      }
+
+      if (!isMicActive) {
+        showToast("未能開啟咪高峰錄音，請檢查瀏覽器咪高峰權限！", "warn");
+        speakCantonese("未開啟咪高峰呀，請允許使用咪高峰先可以錄音！");
+        return;
+      }
+
+      if (studioRecordingData && studioRecordingData.wavUrl) {
+        URL.revokeObjectURL(studioRecordingData.wavUrl);
+      }
+      studioRecordingData = null;
+      studioDbSamples = [];
+
+      startPcmCapture('studio');
+      isStudioRecording = true;
+      studioCountdown = 10;
+
+      const recBtn = document.getElementById('btnStudioRecord');
+      recBtn.className = "w-full sm:w-auto px-8 py-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-black text-xl shadow-md border-b-4 border-slate-950 flex items-center justify-center gap-2.5 transition";
+      document.getElementById('studioRecordLabel').textContent = "⏹️ 停止錄音";
+      document.getElementById('studioRecordingStatus').classList.remove('hidden');
+      document.getElementById('studioCountdownText').textContent = studioCountdown;
+      document.getElementById('studioResultCard').classList.add('hidden');
+      document.getElementById('studioSilentWarningCard').classList.add('hidden');
+      document.getElementById('studioPlaybackVisualBox').classList.add('hidden');
+      document.getElementById('btnStudioDownloadWav').classList.add('hidden');
+      enableStudioPlayButton(false);
+
+      clearInterval(studioCountdownInterval);
+      studioCountdownInterval = setInterval(() => {
+        studioCountdown--;
+        document.getElementById('studioCountdownText').textContent = studioCountdown;
+        if (studioCountdown <= 0) {
+          stopStudioRecording();
+        }
+      }, 1000);
+    }
+
+    function stopStudioRecording() {
+      clearInterval(studioCountdownInterval);
+      isStudioRecording = false;
+
+      studioRecordingData = stopPcmCaptureAndBuildResult();
+
+      const recBtn = document.getElementById('btnStudioRecord');
+      recBtn.className = "w-full sm:w-auto px-8 py-4 rounded-2xl bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-black text-xl shadow-md border-b-4 border-rose-800 flex items-center justify-center gap-2.5 transition";
+      document.getElementById('studioRecordLabel').textContent = "🔴 開始錄音 (最長 10 秒)";
+      document.getElementById('studioRecordingStatus').classList.add('hidden');
+
+      if (studioRecordingData && studioRecordingData.audioBuffer) {
+        enableStudioPlayButton(true);
+        const dlBtn = document.getElementById('btnStudioDownloadWav');
+        dlBtn.href = studioRecordingData.wavUrl;
+        dlBtn.classList.remove('hidden');
+
+        // 無聲偵測檢查
+        if (studioRecordingData.peakAmplitude < 0.005) {
+          document.getElementById('studioSilentWarningCard').classList.remove('hidden');
+        } else {
+          document.getElementById('studioSilentWarningCard').classList.add('hidden');
+        }
+
+        analyzeStudioRecordingResult();
+      }
+    }
+
+    function enableStudioPlayButton(enabled) {
+      const btn = document.getElementById('btnStudioPlay');
+      if (enabled) {
+        btn.disabled = false;
+        btn.className = "w-full sm:w-auto px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-xl shadow-md border-b-4 border-emerald-800 flex items-center justify-center gap-2.5 transition cursor-pointer";
+      } else {
+        btn.disabled = true;
+        btn.className = "w-full sm:w-auto px-8 py-4 rounded-2xl bg-slate-300 text-slate-500 font-black text-xl shadow-sm border-b-4 border-slate-400 flex items-center justify-center gap-2.5 transition cursor-not-allowed";
+      }
+    }
+
+    function analyzeStudioRecordingResult() {
+      const card = document.getElementById('studioResultCard');
+      const mainText = document.getElementById('studioResultMainText');
+      const subText = document.getElementById('studioResultSubText');
+
+      const activeSamples = studioDbSamples.filter(d => d >= 20);
+      const samples = activeSamples.length > 0 ? activeSamples : (studioDbSamples.length > 0 ? studioDbSamples : [20]);
+
+      const sum = samples.reduce((a, b) => a + b, 0);
+      const avgDb = Math.round(sum / samples.length);
+      const maxDb = Math.max(...samples);
+      const detectedLvl = Math.max(1, getLevelFromDb(avgDb));
+      const info = VOLUME_LEVELS[detectedLvl];
+
+      mainText.textContent = `你頭先用咗：${detectedLvl} 號 ${info.name} (${avgDb} dB)`;
+      subText.textContent = `平均音量：${avgDb} dB ｜ 最高音量：${maxDb} dB ｜ 時長：${studioRecordingData.durationSec.toFixed(1)} 秒`;
+      card.classList.remove('hidden');
+
+      speakCantonese(`錄音完成！你頭先用咗${detectedLvl}號聲，${info.name}。可以按播放我嘅錄音聽返呀！`);
+    }
+
+    function playStudioRecording() {
+      if (!studioRecordingData || !studioRecordingData.audioBuffer) return;
+      playRecordedAudioBuffer(studioRecordingData, 'studio');
+    }
+
+    /**
+     * ============================================================================
+     * 十一、錯題庫與音量小百科渲染
+     * ============================================================================
+     */
+    const STORAGE_KEY_WRONG = 'cantonese_voice_game_wrong_ids_v3';
+
+    function loadWrongQuestionsFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_WRONG);
+        if (saved) wrongQuestionsList = JSON.parse(saved);
+      } catch (e) {
+        wrongQuestionsList = [];
+      }
+      updateWrongBadge();
+    }
+
+    function saveWrongQuestionsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_WRONG, JSON.stringify(wrongQuestionsList));
+      } catch (e) {}
+      updateWrongBadge();
+    }
+
+    function addQuestionToWrongBank(qId) {
+      if (!wrongQuestionsList.includes(qId)) {
+        wrongQuestionsList.push(qId);
+        saveWrongQuestionsToStorage();
+      }
+    }
+
+    function removeQuestionFromWrongBank(qId) {
+      wrongQuestionsList = wrongQuestionsList.filter(id => id !== qId);
+      saveWrongQuestionsToStorage();
+    }
+
+    function updateWrongBadge() {
+      const count = wrongQuestionsList.length;
+      const b1 = document.getElementById('wrongBadgeHeader');
+      const b2 = document.getElementById('wrongCountPill');
+      if (b1) b1.textContent = `錯題 ${count}`;
+      if (b2) b2.textContent = count;
+    }
+
+    function openWrongBankModal() {
+      renderWrongQuestionsList();
+      document.getElementById('wrongBankModal').classList.remove('hidden');
+    }
+
+    function closeWrongBankModal() {
+      document.getElementById('wrongBankModal').classList.add('hidden');
+    }
+
+    function renderWrongQuestionsList() {
+      const container = document.getElementById('wrongListContainer');
+      const items = QUESTION_BANK.filter(q => wrongQuestionsList.includes(q.id));
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 bg-emerald-50 rounded-3xl border-2 border-emerald-200">
+            <div class="text-6xl mb-3">🌟</div>
+            <h3 class="text-2xl font-black text-emerald-900">目前無任何錯題紀錄！</h3>
+            <p class="text-base font-bold text-emerald-700 mt-1">你表現得非常出色，繼續去「情景闖關遊戲」贏取更多星星吧！</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(q => {
+        const info = VOLUME_LEVELS[q.level];
+        return `
+          <div class="bg-rose-50/60 rounded-3xl p-4 sm:p-5 border-2 border-rose-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border-2 border-rose-200 flex items-center justify-center text-4xl sm:text-5xl shrink-0">
+                ${q.icon}
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-3 py-0.5 rounded-full bg-slate-200 text-slate-800 text-xs font-black">📍 ${q.place}</span>
+                  <span class="px-3 py-0.5 rounded-full ${info.colorBg} ${info.colorText} border ${info.colorBorder} text-sm font-black">
+                    正確答案：${info.level}號聲（${info.name}）
+                  </span>
+                </div>
+                <p class="text-base sm:text-lg font-black text-slate-800">${q.question}</p>
+                <p class="text-sm font-bold text-slate-600">💡 原因：${q.hint}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-row sm:flex-col gap-2 shrink-0">
+              <button onclick="speakWrongItem(${q.id})" class="px-4 py-2 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-sm shadow-sm border-b-4 border-amber-600 flex items-center justify-center gap-1.5">
+                <span>🔊</span> <span>粵語讀出</span>
+              </button>
+              <button onclick="playDemoVoice(${q.level}, '${q.practicePhrase.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-black text-sm shadow-sm border-b-4 border-indigo-800 flex items-center justify-center gap-1.5">
+                <span>🎧</span> <span>聽示範聲</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function speakWrongItem(qId) {
+      const q = QUESTION_BANK.find(item => item.id === qId);
+      if (!q) return;
+      const info = VOLUME_LEVELS[q.level];
+      speakCantonese(`${q.question}。正確答案係${info.level}號聲，${info.name}。因為${q.hint}`);
+    }
+
+    function startWrongQuestionsPractice() {
+      if (wrongQuestionsList.length === 0) {
+        showToast("目前錯題庫係空嘅，唔使重練啦！", "info");
+        speakCantonese("目前錯題庫無題目呀！");
+        return;
+      }
+      closeWrongBankModal();
+      switchTab('game');
+      startNewGameSession(true);
+    }
+
+    function clearWrongQuestions() {
+      if (wrongQuestionsList.length === 0) return;
+      wrongQuestionsList = [];
+      saveWrongQuestionsToStorage();
+      renderWrongQuestionsList();
+      if (isWrongPracticeMode) {
+        startNewGameSession(false);
+      }
+      showToast("已清空所有錯題紀錄！", "success");
+    }
+
+    function renderGuideCards() {
+      const container = document.getElementById('guideCardsContainer');
+      container.innerHTML = Object.values(VOLUME_LEVELS).map(item => `
+        <div onclick="playDemoVoice(${item.level})" class="cursor-pointer rounded-3xl p-5 sm:p-6 ${item.colorBg} border-4 ${item.colorBorder} hover:scale-[1.01] transition shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4 sm:gap-6">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/90 border-2 ${item.colorBorder} flex items-center justify-center text-5xl sm:text-6xl shrink-0 shadow-inner">
+              ${item.emoji}
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="text-2xl sm:text-3xl font-black ${item.colorText}">${item.level}號聲：${item.name}（${item.subName}）</span>
+                <span class="px-3.5 py-1 rounded-xl bg-white/90 font-black text-sm sm:text-base text-slate-800 border border-slate-300">
+                  🔊 ${item.dbText}
+                </span>
+              </div>
+              <p class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">
+                ${item.desc}
+              </p>
+              <p class="text-sm sm:text-base font-black text-indigo-900 bg-white/70 px-3 py-1.5 rounded-xl inline-block">
+                💬 例句：「${item.demoSentence}」
+              </p>
+            </div>
+          </div>
+          <button class="shrink-0 px-5 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-base shadow-md border-b-4 border-indigo-900 flex items-center gap-2">
+            <span class="text-xl">🎧</span> <span>聽聽示範聲</span>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * ============================================================================
+     * 十二、Web Audio API 即時麥克風偵測 (關閉降噪/AGC + 裝置切換 + 主動畫迴圈)
+     * ============================================================================
+     */
+    function initWaveBars() {
+      const container = document.getElementById('waveContainer');
+      let html = '';
+      for (let i = 0; i < 20; i++) {
+        html += `<div id="waveBar-${i}" class="wave-bar w-2 sm:w-3 bg-emerald-400 rounded-full" style="height: 12%;"></div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function initPlaybackVisualBars() {
+      const step2Bars = document.getElementById('step2PlaybackBars');
+      const studioBars = document.getElementById('studioPlaybackBars');
+      let html1 = '';
+      let html2 = '';
+      for (let i = 0; i < 16; i++) {
+        html1 += `<div id="step2PlayBar-${i}" class="wave-bar w-2 sm:w-3 bg-rose-500 rounded-full" style="height: 18%;"></div>`;
+        html2 += `<div id="studioPlayBar-${i}" class="wave-bar w-2 sm:w-3 bg-emerald-500 rounded-full" style="height: 18%;"></div>`;
+      }
+      if (step2Bars) step2Bars.innerHTML = html1;
+      if (studioBars) studioBars.innerHTML = html2;
+    }
+
+    async function refreshMicDevices() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const audioInputs = devices.filter(d => d.kind === 'audioinput');
+        const select = document.getElementById('micDeviceSelect');
+        if (!select) return;
+
+        const prevVal = select.value || selectedMicDeviceId;
+        select.innerHTML = `<option value="">預設系統咪高峰</option>` +
+          audioInputs.map((d, idx) => {
+            const label = d.label || `咪高峰裝置 ${idx + 1}`;
+            return `<option value="${d.deviceId}">${label}</option>`;
+          }).join('');
+        if (prevVal) select.value = prevVal;
+      } catch (e) {}
+    }
+
+    async function switchAudioInputDevice(deviceId) {
+      selectedMicDeviceId = deviceId;
+      if (isMicActive) {
+        stopMicrophone();
+        await startMicrophone();
+      }
+    }
+
+    async function toggleMicrophone() {
+      if (isMicActive) {
+        stopMicrophone();
+      } else {
+        await startMicrophone();
+      }
+    }
+
+    async function startMicrophone() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("呢部裝置唔支援咪高峰，可以使用「模擬滑桿」或「輔助掣」呀！", "warn");
+          return;
+        }
+
+        // 關閉瀏覽器自動降噪與自動增益，避免吃掉小學生練習「1號細聲 / 2號小小聲」的聲音
+        const audioConstraints = {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        };
+        if (selectedMicDeviceId) {
+          audioConstraints.deviceId = { exact: selectedMicDeviceId };
+        }
+
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: audioConstraints,
+          video: false
+        });
+
+        const ctx = getOrCreateAudioContext();
+        micSourceNode = ctx.createMediaStreamSource(micStream);
+
+        // 1. 即時頻譜與分貝分析節點
+        analyserNode = ctx.createAnalyser();
+        analyserNode.fftSize = 256;
+        micSourceNode.connect(analyserNode);
+
+        // 2. 跨平台原始 PCM 音訊擷取節點 (ScriptProcessorNode 兼容所有 iOS Safari 與桌面瀏覽器)
+        pcmCaptureNode = ctx.createScriptProcessor(4096, 1, 1);
+        pcmCaptureNode.onaudioprocess = (e) => {
+          if (activePcmRecorderTarget) {
+            const inputData = e.inputBuffer.getChannelData(0);
+            pcmSampleChunks.push(new Float32Array(inputData));
+          }
+        };
+        micSourceNode.connect(pcmCaptureNode);
+
+        // ScriptProcessorNode 需連接到靜音目的地才能在部分瀏覽器持續觸發
+        const silentSink = ctx.createGain();
+        silentSink.gain.setValueAtTime(0, ctx.currentTime);
+        pcmCaptureNode.connect(silentSink);
+        silentSink.connect(ctx.destination);
+
+        // 3. 即時耳返監聽 GainNode (預設 gain = 0，開啟時設為 1.5)
+        liveMonitorGainNode = ctx.createGain();
+        liveMonitorGainNode.gain.setValueAtTime(isLiveMonitorOn ? 1.5 : 0, ctx.currentTime);
+        micSourceNode.connect(liveMonitorGainNode);
+        liveMonitorGainNode.connect(ctx.destination);
+
+        isMicActive = true;
+        simulatedDb = null;
+        document.getElementById('simDbSlider').value = 15;
+        document.getElementById('simDbLabel').textContent = "關閉";
+
+        const btn = document.getElementById('btnToggleMic');
+        btn.className = "px-6 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black text-lg shadow-md border-b-4 border-rose-700 flex items-center gap-2 transition";
+        document.getElementById('micBtnLabel').textContent = "關閉咪高峰偵測";
+
+        await refreshMicDevices();
+        showToast("🎤 咪高峰已開啟（已關閉自動降噪，細聲都收得好清楚）！", "success");
+      } catch (err) {
+        console.warn("麥克風權限被拒絕或找不到裝置:", err);
+        showToast("無法開啟咪高峰，請允許瀏覽器使用咪高峰，或用示範聲與模擬按鈕！", "warn");
+      }
+    }
+
+    function stopMicrophone() {
+      activePcmRecorderTarget = null;
+      if (isStudioRecording) stopStudioRecording();
+
+      if (pcmCaptureNode) {
+        try { pcmCaptureNode.disconnect(); } catch (e) {}
+        pcmCaptureNode = null;
+      }
+      if (liveMonitorGainNode) {
+        try { liveMonitorGainNode.disconnect(); } catch (e) {}
+        liveMonitorGainNode = null;
+      }
+      if (micSourceNode) {
+        try { micSourceNode.disconnect(); } catch (e) {}
+        micSourceNode = null;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach(track => track.stop());
+        micStream = null;
+      }
+
+      isMicActive = false;
+      const btn = document.getElementById('btnToggleMic');
+      btn.className = "px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg shadow-md border-b-4 border-emerald-700 flex items-center gap-2 transition";
+      document.getElementById('micBtnLabel').textContent = "開啟咪高峰偵測";
+    }
+
+    function updateMicGain(val) {
+      micGainOffset = parseInt(val, 10);
+      document.getElementById('micGainLabel').textContent = `${micGainOffset > 0 ? '+' : ''}${micGainOffset} dB`;
+    }
+
+    function updateSimulatedDb(val) {
+      const num = parseInt(val, 10);
+      if (num <= 16) {
+        simulatedDb = null;
+        document.getElementById('simDbLabel').textContent = "關閉";
+      } else {
+        simulatedDb = num;
+        document.getElementById('simDbLabel').textContent = `${num} dB (模擬中)`;
+      }
+    }
+
+    function startSimulatedHold() {
+      isManualHoldActive = true;
+    }
+
+    function stopSimulatedHold() {
+      isManualHoldActive = false;
+    }
+
+    function getLevelFromDb(db) {
+      if (db < 18) return 0;
+      if (db < 36) return 1;
+      if (db < 55) return 2;
+      if (db < 69) return 3;
+      if (db < 84) return 4;
+      return 5;
+    }
+
+    function mainAnimationLoop(now) {
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
+      lastFrameTime = now;
+
+      let frequencyData = null;
+
+      if (isManualHoldActive && currentQuestion) {
+        const targetInfo = VOLUME_LEVELS[currentQuestion.level];
+        currentDb = Math.round((targetInfo.minDb + targetInfo.maxDb) / 2);
+      } else if (simulatedDb !== null) {
+        currentDb = simulatedDb;
+      } else if (isMicActive && analyserNode) {
+        const bufferLength = analyserNode.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+        analyserNode.getByteTimeDomainData(dataArray);
+
+        let sumSquares = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          const normalized = (dataArray[i] - 128) / 128;
+          sumSquares += normalized * normalized;
+        }
+        const rms = Math.sqrt(sumSquares / bufferLength);
+        let rawDb = 20 + Math.pow(rms, 0.55) * 115 + micGainOffset;
+        currentDb = Math.max(15, Math.min(115, Math.round(rawDb)));
+
+        frequencyData = new Uint8Array(bufferLength);
+        analyserNode.getByteFrequencyData(frequencyData);
+      } else {
+        currentDb = 15;
+      }
+
+      if (isStudioRecording) {
+        studioDbSamples.push(currentDb);
+      }
+
+      // 更新回聽播放中的視覺化音波條與進度條
+      updatePlaybackVisualAnimation();
+
+      const detectedLevel = getLevelFromDb(currentDb);
+
+      if (currentTab === 'meter') {
+        updateMeterTabUI(currentDb, detectedLevel, frequencyData);
+      }
+
+      if (currentTab === 'game' && isStep2Active && !isStep2Completed && !isQuestionLocked && currentQuestion) {
+        updateGameStep2UI(currentDb, detectedLevel, dt);
+      }
+
+      requestAnimationFrame(mainAnimationLoop);
+    }
+
+    function updatePlaybackVisualAnimation() {
+      if (!currentPlaybackSource || !sharedAudioCtx || !currentPlaybackBuffer) return;
+
+      const elapsed = Math.max(0, sharedAudioCtx.currentTime - currentPlaybackStartTime);
+      const duration = Math.max(0.1, currentPlaybackDuration);
+      const pct = Math.min(100, (elapsed / duration) * 100);
+
+      // 根據目前播放位置從 AudioBuffer 讀取真實振幅並放大顯示
+      const channelData = currentPlaybackBuffer.getChannelData(0);
+      const sampleIndex = Math.min(channelData.length - 1, Math.floor((elapsed / duration) * channelData.length));
+      let localPeak = 0;
+      const windowSize = 512;
+      for (let i = 0; i < windowSize && (sampleIndex + i) < channelData.length; i += 8) {
+        const v = Math.abs(channelData[sampleIndex + i]);
+        if (v > localPeak) localPeak = v;
+      }
+      // 視覺放大讓細聲回聽也有明顯跳動
+      const visualIntensity = Math.min(1, localPeak * 6.0);
+
+      const prefix = currentPlaybackContextType === 'step2' ? 'step2' : 'studio';
+      const progressBar = document.getElementById(`${prefix}PlaybackProgressBar`);
+      const timeText = document.getElementById(`${prefix}PlaybackTimeText`);
+
+      if (progressBar) progressBar.style.width = `${pct}%`;
+      if (timeText) timeText.textContent = `${Math.min(duration, elapsed).toFixed(1)}s / ${duration.toFixed(1)}s`;
+
+      for (let i = 0; i < 16; i++) {
+        const bar = document.getElementById(`${prefix}PlayBar-${i}`);
+        if (!bar) continue;
+        const waveFactor = 0.55 + 0.45 * Math.sin(performance.now() / 80 + i * 0.7);
+        const h = Math.max(14, Math.min(100, visualIntensity * waveFactor * 100));
+        bar.style.height = `${h}%`;
+      }
+    }
+
+    function updateMeterTabUI(db, level, freqData) {
+      const dbValEl = document.getElementById('meterDbValue');
+      const badgeEl = document.getElementById('meterLevelBadge');
+
+      if (!isMicActive && simulatedDb === null && !isManualHoldActive) {
+        dbValEl.textContent = "--";
+        badgeEl.textContent = "請按右上角「開啟咪高峰偵測」或拖動模擬滑桿";
+      } else {
+        dbValEl.textContent = db;
+        if (level === 0) {
+          badgeEl.textContent = "環境非常安靜 (< 20 dB)";
+        } else {
+          const info = VOLUME_LEVELS[level];
+          badgeEl.textContent = `目前音量：${level}號聲【${info.name}】(${info.dbText})`;
+        }
+      }
+
+      const lampActiveStyles = {
+        1: 'bg-teal-500 border-teal-300 text-white scale-105 shadow-lg',
+        2: 'bg-sky-500 border-sky-300 text-white scale-105 shadow-lg',
+        3: 'bg-emerald-500 border-emerald-300 text-white scale-105 shadow-lg',
+        4: 'bg-amber-500 border-amber-300 text-slate-950 scale-105 shadow-lg',
+        5: 'bg-rose-500 border-rose-300 text-white scale-105 shadow-lg'
+      };
+
+      for (let i = 1; i <= 5; i++) {
+        const lamp = document.getElementById(`lamp-${i}`);
+        if (i === level) {
+          lamp.className = `py-3 px-2 rounded-2xl border-2 text-center transition-all ${lampActiveStyles[i]}`;
+        } else {
+          lamp.className = 'py-3 px-2 rounded-2xl bg-slate-800 border-2 border-slate-700 text-slate-400 text-center transition-all';
+        }
+      }
+
+      for (let i = 0; i < 20; i++) {
+        const bar = document.getElementById(`waveBar-${i}`);
+        let heightPct = 10;
+        if (freqData) {
+          const val = freqData[i * 2] || 0;
+          heightPct = Math.max(10, Math.min(100, (val / 255) * 100));
+        } else if (simulatedDb !== null || isManualHoldActive) {
+          const base = ((db - 15) / 95) * 85;
+          const wave = Math.sin(performance.now() / 120 + i * 0.6) * 12;
+          heightPct = Math.max(10, Math.min(100, base + wave));
+        }
+        bar.style.height = `${heightPct}%`;
+        bar.style.backgroundColor = level >= 5 ? '#F43F5E' : level === 4 ? '#F59E0B' : level === 3 ? '#10B981' : '#38BDF8';
+      }
+    }
+
+    function updateGameStep2UI(db, detectedLevel, dt) {
+      const targetLevel = currentQuestion.level;
+      const targetInfo = VOLUME_LEVELS[targetLevel];
+
+      const levelText = detectedLevel === 0 ? "安靜" : `${detectedLevel}號 ${VOLUME_LEVELS[detectedLevel].name}`;
+      document.getElementById('gameCurrentDbText').textContent = `${db} dB (${levelText})`;
+
+      const pct = Math.max(0, Math.min(98, ((db - 15) / 95) * 100));
+      document.getElementById('gameDbIndicator').style.left = `${pct}%`;
+
+      const statusBox = document.getElementById('gameHoldStatus');
+
+      const isMatch = (detectedLevel === targetLevel) ||
+                      (targetLevel === 1 && db >= 18 && db <= 40) ||
+                      (targetLevel === 5 && db >= 80);
+
+      if (isMatch) {
+        holdProgressSeconds = Math.min(3.0, holdProgressSeconds + dt);
+        statusBox.textContent = "✅ 啱晒啦！繼續保持住呢個聲量唔好停！";
+        statusBox.className = "text-center py-2.5 px-3 rounded-xl bg-emerald-100 text-emerald-900 font-black text-base sm:text-lg border-2 border-emerald-400";
+      } else {
+        // 友善容錯：短暫換氣時進度條溫柔緩慢回退而非立刻歸零
+        holdProgressSeconds = Math.max(0, holdProgressSeconds - dt * 0.25);
+        if (detectedLevel === 0) {
+          statusBox.textContent = `🎤 請對住咪高峰用「${targetInfo.name}」講出練習句...`;
+          statusBox.className = "text-center py-2.5 px-3 rounded-xl bg-amber-50 text-amber-900 font-black text-base sm:text-lg border border-amber-200";
+        } else if (db > targetInfo.maxDb) {
+          statusBox.textContent = `🔽 有啲太大聲啦！再細聲少少去「${targetInfo.name}」！`;
+          statusBox.className = "text-center py-2.5 px-3 rounded-xl bg-rose-100 text-rose-900 font-black text-base sm:text-lg border border-rose-300";
+        } else {
+          statusBox.textContent = `🔼 有啲太細聲啦！再大聲少少去「${targetInfo.name}」！`;
+          statusBox.className = "text-center py-2.5 px-3 rounded-xl bg-sky-100 text-sky-900 font-black text-base sm:text-lg border border-sky-300";
+        }
+      }
+
+      const circle = document.getElementById('gameProgressCircle');
+      const offset = 314.16 * (1 - holdProgressSeconds / 3.0);
+      circle.style.strokeDashoffset = offset;
+      document.getElementById('gameHoldTimerText').textContent = `${holdProgressSeconds.toFixed(1)}s`;
+
+      if (holdProgressSeconds >= 3.0) {
+        finishStep2HoldSuccess(targetInfo);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 十三、內置 Web Audio 合成音效與彩色紙碎慶祝動畫
+     * ============================================================================
+     */
+    function playToneEffect(type) {
+      try {
+        const ctx = getOrCreateAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.12);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.32);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.65);
+          osc.start(now);
+          osc.stop(now + 0.65);
+        } else if (type === 'wrong') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.linearRampToValueAtTime(260, now + 0.28);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    function triggerConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#F43F5E', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'];
+      const particles = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height * 0.4 - 50,
+        w: Math.random() * 12 + 6,
+        h: Math.random() * 8 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 6,
+        vy: Math.random() * 5 + 3,
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 10
+      }));
+
+      let frames = 0;
+      function drawConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 110) {
+          requestAnimationFrame(drawConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      drawConfetti();
+    }
+  </script>
+</body>
+</html>
